@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel Similarity Checker — Offline</title>
+<script src="./CLT_files/xlsx.full.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#172b35;--ink-soft:#344c56;--muted:#5e747c;
+  --line:#d6e0df;--paper:#fffdf8;--canvas:#e9efeb;
+  --navy:#102b34;--teal:#126d66;--teal-dark:#0a514c;
+  --gold:#e4a83d;--success:#176b4a;--danger:#a92d2d;
+  --orange:#fff3e5;--orange-soft:#fff8ed;
+  --shadow:0 18px 42px rgba(16,43,52,.09);
+  font-family:'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--canvas)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;padding:36px 24px 30px;min-height:100vh;color:var(--ink);
+  background-color:var(--canvas);
+  background-image:linear-gradient(#183c4210 1px,transparent 1px),linear-gradient(90deg,#183c4209 1px,transparent 1px);
+  background-size:32px 32px;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased
+}
+main{width:min(1440px,100%);margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:11px;margin:0 0 12px;color:#9b6412;font-size:12px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
+.eyebrow:before{content:"";display:inline-block;width:38px;height:4px;background:var(--gold)}
+h1{position:relative;margin:0;max-width:850px;color:var(--navy);font-size:clamp(38px,5.8vw,68px);font-weight:850;line-height:1.02;letter-spacing:-3px}
+h1:after{content:"";display:block;width:88px;height:6px;margin-top:14px;background:var(--gold);transform:skewX(-22deg)}
+.lead{max-width:760px;margin:20px 0 18px;color:#526970;font-size:17px;line-height:1.65}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #c7d9cf;border-radius:3px;background:#e2eee5;color:#15594e;font-size:11px;font-weight:900;letter-spacing:1.1px}
+.panel{position:relative;margin-top:24px;padding:clamp(20px,3vw,32px);border:1px solid #d3dfda;border-radius:4px;background:var(--paper);box-shadow:var(--shadow)}
+.panel:before{content:"";position:absolute;top:-1px;left:-1px;width:64px;height:5px;background:var(--gold)}
+.drop{position:relative;display:block;overflow:hidden;padding:38px 18px;border:2px dashed #9bb9af;border-radius:4px;background:linear-gradient(135deg,#f8faf4 0%,#edf4ee 100%);color:var(--ink-soft);text-align:center;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.drop:after{content:"XLS / XLSX · INPUT";position:absolute;left:14px;top:10px;color:#8b9e96;font-size:9px;font-weight:900;letter-spacing:1.5px;pointer-events:none}
+.drop:hover,.drop.dragover{border-color:var(--teal);background:#e9f3ed;box-shadow:inset 0 0 0 3px #126d6610}
+.drop .icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:4px;background:var(--navy);color:#f2c46a;font-size:28px}
+.drop strong{display:block;color:var(--navy);font-size:20px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.drop small{display:block;margin-top:8px;color:var(--muted);font-size:14px}
+#fileInput{display:none}
+.controls{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:18px;align-items:end;margin-top:20px}
+.ctrl{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);min-width:0}
+.ctrl small{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}
+.ctrl-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.threshold-box{display:inline-flex;align-items:center;gap:4px;color:var(--navy);font-size:13px;font-weight:900}
+.threshold-input{width:68px;height:30px;padding:0 7px;border:1px solid #b8cbc8;border-radius:3px;background:#fff;color:var(--navy);font:700 13px 'Segoe UI',Arial,sans-serif;text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.threshold-input::-webkit-outer-spin-button,
+.threshold-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.threshold-input:disabled{opacity:.55;background:#f3f6f4}
+input[type=range]{width:100%;accent-color:var(--teal);margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 18px;border:1px solid #cfdcd4;background:#f8f8f0}
+.stat{min-width:0;padding:16px 18px;border-right:1px solid #d6e0d7}
+.stat:last-child{border-right:0}
+.stat span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.stat strong{display:block;margin-top:6px;color:var(--navy);font-size:clamp(22px,2.6vw,28px);line-height:1.2;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 13px;padding-bottom:12px;border-bottom:2px solid var(--navy)}
+.toolbar h2{margin:0;color:var(--navy);font-size:clamp(20px,2.4vw,25px);letter-spacing:-.5px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid transparent;border-radius:4px;font:700 13px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;white-space:nowrap}
+button:active:not(:disabled){transform:translateY(1px)}
+.primary{background:var(--teal);color:#fff;box-shadow:4px 4px 0 #d7a743}
+.primary:hover:not(:disabled){background:var(--teal-dark);box-shadow:5px 6px 0 #d7a743;transform:translate(-1px,-1px)}
+.secondary{background:transparent;border-color:#a9bdb5;color:var(--navy)}
+.secondary:hover:not(:disabled){background:#edf3ee;border-color:var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible,label:focus-visible,input:focus-visible{outline:3px solid #56a9a1;outline-offset:3px}
+.tablewrap{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #cbd9d2;border-radius:3px;background:#fff}
+table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{padding:8px 11px;border-right:1px solid #e4ebe5;border-bottom:1px solid #e4ebe5;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:66px;max-width:190px;vertical-align:middle}
+th{position:sticky;top:0;z-index:2;background:var(--navy);color:#f5f3e9;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+th.f,td.f{min-width:240px;max-width:560px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.4}
+td{color:#2b424f;font-variant-numeric:tabular-nums}
+td.m{background:#f3f6f0;color:#4a5f66;max-width:220px}
+td.dt{background:#e9f2ee;color:var(--teal-dark);font-weight:700;max-width:165px}
+td.d{background:var(--orange);color:#6e3f05;font-weight:700;max-width:220px}
+tr.gf td{border-top:2px solid var(--navy)}
+tr.gm td{background:#f9fbf8}
+tr.gm td.dt{background:#f0f6f3}
+tr.gm td.d{background:var(--orange-soft)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:13px}
+.status{margin-top:13px;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.success{color:var(--success)}.error{color:var(--danger)}
+.foot{margin:22px 0 0;padding:15px 0 0;border-top:2px solid var(--navy);color:var(--muted);font-size:12px;line-height:1.7}
+.foot b{color:var(--navy)}
+@media(max-width:900px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid #d6e0d7}
+}
+@media(max-width:640px){
+  body{padding:22px 12px 20px;background-size:24px 24px}
+  h1{font-size:clamp(34px,10vw,48px);letter-spacing:-2px}
+  .lead{font-size:15px}
+  .panel{padding:18px 14px}
+  .controls{grid-template-columns:1fr}
+  #analyzeBtn,.toolbar button{width:100%}
+  .toolbar{flex-direction:column;align-items:stretch}
+  th,td{padding:7px 8px;max-width:145px}
+  th.f,td.f{min-width:190px;max-width:320px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Shortcutanto</div>
+  <h1>Cek Double Check In City Ledger Transfer</h1>
+  <p class="lead">Masukan file City Ledger Transfer di BO-AR/Open Night Audit Report -&gt; City Ledger Transfer -&gt; Pilih Tanggal -&gt; Print -&gt; Export ke .xlsx</p>
+  <span class="pill">● MODE OFFLINE</span>
+
+  <section class="panel">
+    <label id="drop" class="drop" for="fileInput">
+      <div class="icon">▤</div>
+      <strong id="fileLabel">Pilih atau jatuhkan file Excel di sini</strong>
+      <small>Mendukung .xls dan .xlsx</small>
+    </label>
+    <input id="fileInput" type="file" accept=".xls,.xlsx">
+
+    <div class="controls">
+      <label class="ctrl">
+        <span class="ctrl-head">
+          <span>Batas kemiripan</span>
+          <span class="threshold-box">
+            <input id="thresholdInput" class="threshold-input" type="number" min="0" max="100" value="80" step="1" disabled="" aria-label="Batas kemiripan persen">
+            <span>%</span>
+          </span>
+        </span>
+        <input id="threshold" type="range" min="0" max="100" value="80" disabled="">
+        <small>Rentang 0–100%. Bisa digeser atau diketik langsung.</small>
+      </label>
+      <button id="analyzeBtn" class="primary" disabled="">Periksa Data →</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite">Pilih file Excel untuk memulai.</div>
+
+    <div class="stats" id="stats" hidden="">
+      <div class="stat"><span>Baris diperiksa</span><strong id="sRows">0</strong></div>
+      <div class="stat"><span>Grup ditemukan</span><strong id="sGroups">0</strong></div>
+      <div class="stat"><span>Total baris grup</span><strong id="sMatched">0</strong></div>
+      <div class="stat"><span>Grup identik</span><strong id="sExact">0</strong></div>
+    </div>
+
+    <section id="resultsPanel" hidden="">
+      <div class="toolbar">
+        <h2>Hasil perbandingan</h2>
+        <button id="exportBtn" class="secondary">Unduh CSV ↓</button>
+      </div>
+      <div id="results"></div>
+    </section>
+
+    <p class="foot"><b>@mrhuwaidi</b></p>
+  </section>
+</main>
+
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const COMPARE_WINDOW=10, PREVIEW_MAX=32, MIN_THRESHOLD=0, MAX_THRESHOLD=100;
+const HIDDEN=new Set(["G","H","I","J"]);
+const MONTHS_EN={jan:0,january:0,feb:1,february:1,mar:2,march:2,apr:3,april:3,may:4,jun:5,june:5,jul:6,july:6,aug:7,august:7,sep:8,sept:8,september:8,oct:9,october:9,nov:10,november:10,dec:11,december:11};
+const MONTHS_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+let wb=null, sourceName="", lastGroups=[], lastHeaders=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const trunc=(v,n=PREVIEW_MAX)=>{const s=String(v??"");return s.length>n?s.slice(0,n-1)+"…":s;};
+const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[‐‑‒–—]/g,"-").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+const ignored=v=>v==null||v===""||v===1||v===2||/^(|[12])$/.test(String(v).trim());
+const colName=i=>{let s="";for(let n=i+1;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s;};
+const colIdx=name=>[...name].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+const setStatus=(m,t="")=>{const el=$("status");el.textContent=m;el.className="status "+t;};
+const clampThreshold=v=>{const n=Number.parseInt(v,10);return Number.isFinite(n)?Math.min(MAX_THRESHOLD,Math.max(MIN_THRESHOLD,n)):80;};
+
+function syncThreshold(value,{commitInput=false}={}){
+  const clamped=clampThreshold(value);
+  $("threshold").value=String(clamped);
+  if(commitInput||document.activeElement!==$("thresholdInput")){
+    $("thresholdInput").value=String(clamped);
+  }
+  return clamped;
+}
+
+function cellText(v){
+  if(v==null)return"";
+  return v instanceof Date&&!Number.isNaN(v.getTime())?v.toLocaleDateString("id-ID"):String(v).trim();
+}
+
+function dateParts(d,m,y){
+  if(d<1||d>31||m<0||m>11||y<1000)return null;
+  return {text:`${String(d).padStart(2,"0")} ${MONTHS_ID[m]} ${y}`,key:y*10000+(m+1)*100+d};
+}
+
+function parseDate(cell){
+  const raw=cell?.v??cell?.w;
+  if(raw==null||raw==="")return null;
+  if(raw instanceof Date&&!Number.isNaN(raw.getTime()))return dateParts(raw.getUTCDate(),raw.getUTCMonth(),raw.getUTCFullYear());
+  if(typeof raw==="number"&&cell.t==="n"&&raw>20000&&raw<80000){
+    const dt=XLSX.SSF.parse_date_code(raw);
+    return dt?dateParts(dt.d,dt.m-1,dt.y):null;
+  }
+  const t=String(cell.w??raw).trim();
+  let m=t.match(/^(\d{1,2})[\s\-/]+([A-Za-z]+)[\s\-/]+(\d{4})$/);
+  if(m){const mi=MONTHS_EN[m[2].toLowerCase()];return mi!==undefined?dateParts(+m[1],mi,+m[3]):null;}
+  if((m=t.match(/^(\d{1,2})[\-/](\d{1,2})[\-/](\d{4})$/)))return dateParts(+m[1],+m[2]-1,+m[3]);
+  if((m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return dateParts(+m[3],+m[2]-1,+m[1]);
+  return null;
+}
+
+function sim(a,b){
+  const x=norm(a),y=norm(b);
+  if(x===y)return 1;
+  if(!x||!y)return 0;
+  let prev=Array.from({length:y.length+1},(_,i)=>i);
+  for(let i=1;i<=x.length;i++){
+    const curr=[i];
+    for(let j=1;j<=y.length;j++){
+      curr[j]=Math.min(curr[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1));
+    }
+    prev=curr;
+  }
+  return 1-prev[y.length]/Math.max(x.length,y.length);
+}
+
+function readSheet(name){
+  const ws=wb.Sheets[name];
+  if(!ws?.["!ref"])return{rows:[],headers:[]};
+  const rng=XLSX.utils.decode_range(ws["!ref"]);
+  const headers=[];
+  for(let c=0;c<=rng.e.c;c++){const h=colName(c);if(!HIDDEN.has(h))headers.push(h);}
+  const rows=[];
+  let dt=parseDate(ws[XLSX.utils.encode_cell({r:0,c:1})])||{text:"-",key:0};
+  for(let r=Math.max(1,rng.s.r);r<=rng.e.r;r++){
+    dt=parseDate(ws[XLSX.utils.encode_cell({r,c:1})])||dt;
+    const dCell=ws[XLSX.utils.encode_cell({r,c:3})];
+    const dRaw=dCell?(dCell.w??dCell.v??""):"";
+    if(ignored(dRaw))continue;
+    const vals={};
+    for(let c=0;c<=rng.e.c;c++){
+      const h=colName(c);if(HIDDEN.has(h))continue;
+      const cell=ws[XLSX.utils.encode_cell({r,c})];
+      vals[h]=h==="B"?(parseDate(cell)||dt).text:cellText(cell?.w??cell?.v??"");
+    }
+    const dVal=cellText(dRaw);
+    rows.push({rowNumber:r+1,dateID:dt.text,dateKey:dt.key,dValue:dVal,norm:norm(dVal),vals});
+  }
+  return{rows,headers};
+}
+
+function findGroups(rows,minScore){
+  const n=rows.length;
+  if(n<2)return[];
+  const sorted=[...rows].sort((a,b)=>a.norm.localeCompare(b.norm,"id"));
+  const parent=Array.from({length:n},(_,i)=>i),edge=new Map();
+  const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+  for(let i=0;i<n;i++){
+    const a=sorted[i],lim=Math.min(n,i+COMPARE_WINDOW+1);
+    for(let j=i+1;j<lim;j++){
+      const b=sorted[j];
+      const maxPossible=1-Math.abs(a.norm.length-b.norm.length)/Math.max(a.norm.length,b.norm.length,1);
+      if(maxPossible<minScore)continue;
+      const score=sim(a.dValue,b.dValue);
+      if(score<minScore)continue;
+      const ra=find(i),rb=find(j);
+      if(ra!==rb)parent[rb]=ra;
+      const root=find(ra);
+      edge.set(root,Math.max(edge.get(root)??0,score));
+    }
+  }
+  const map=new Map();
+  for(let i=0;i<n;i++){const r=find(i);(map.get(r)??map.set(r,[]).get(r)).push(sorted[i]);}
+  const groups=[];
+  for(const[root,items]of map){
+    if(items.length<2)continue;
+    items.sort((a,b)=>a.rowNumber-b.rowNumber);
+    const base=items[0],exact=items.every(x=>x.norm===base.norm);
+    groups.push({
+      firstRow:base.rowNumber,exact,
+      maxScore:exact?1:(edge.get(root)??0),
+      dateKey:items.reduce((m,x)=>Math.max(m,x.dateKey||0),0),
+      members:items.map((row,i)=>({row,score:i?sim(base.dValue,row.dValue):1,isBase:!i}))
+    });
+  }
+  return groups;
+}
+
+function render(groups,headers){
+  if(!groups.length){$("results").innerHTML='<div class="empty">Tidak ada grup yang memenuhi batas kemiripan.</div>';return;}
+  const head=[...["Grup / Status","Kemiripan","Tanggal","Baris"],...headers].map(h=>`<th class="${h==="F"?"f":""}">${esc(h)}</th>`).join("");
+  const body=groups.map((g,gi)=>{
+    const st=g.exact?"IDENTIK":"MIRIP";
+    return g.members.map(({row,score,isBase},mi)=>{
+      const cells=headers.map(h=>{
+        const v=row.vals[h]??"";
+        const cls=[h==="D"?"d":"",h==="F"?"f":""].filter(Boolean).join(" ");
+        return `<td class="${cls}" title="${esc(v)}">${esc(h==="F"?v:trunc(v))}</td>`;
+      }).join("");
+      return `<tr class="${isBase?"gf":"gm"}">
+        <td class="m" title="${esc(`Grup ${gi+1} (${g.members.length}x) · ${st}`)}">${isBase?`Grup ${gi+1} (${g.members.length}x) · ${st}`:`↳ Baris #${mi+1}`}</td>
+        <td class="m">${((isBase?g.maxScore:score)*100).toFixed(1)}%</td>
+        <td class="dt" title="${esc(row.dateID)}">${esc(row.dateID)}</td>
+        <td class="m">${row.rowNumber}</td>${cells}
+      </tr>`;
+    }).join("");
+  }).join("");
+  $("results").innerHTML=`<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function analyze(){
+  if(!wb)return;
+  const threshold=syncThreshold($("thresholdInput").value||$("threshold").value,{commitInput:true});
+  const minScore=threshold/100;
+  const hSet=new Set(),groups=[];let rowsCount=0;
+  for(const n of wb.SheetNames){
+    const r=readSheet(n);rowsCount+=r.rows.length;r.headers.forEach(h=>hSet.add(h));
+    groups.push(...findGroups(r.rows,minScore));
+  }
+  groups.sort((a,b)=>(b.maxScore-a.maxScore)||(b.dateKey-a.dateKey)||(a.firstRow-b.firstRow));
+  lastGroups=groups;lastHeaders=[...hSet].sort((a,b)=>colIdx(a)-colIdx(b));
+  const matched=groups.reduce((s,g)=>s+g.members.length,0);
+  $("sRows").textContent=rowsCount.toLocaleString("id-ID");
+  $("sGroups").textContent=groups.length.toLocaleString("id-ID");
+  $("sMatched").textContent=matched.toLocaleString("id-ID");
+  $("sExact").textContent=groups.filter(g=>g.exact).length.toLocaleString("id-ID");
+  $("stats").hidden=$("resultsPanel").hidden=false;
+  render(groups,lastHeaders);
+  setStatus(`Selesai (${threshold}%): ${groups.length} grup (${matched} baris) ditemukan.`,groups.length?"success":"");
+}
+
+function exportCSV(){
+  if(!lastGroups.length)return;
+  const out=[["Grup","Jumlah","Status","Kemiripan","Tanggal","Baris","Kolom D","Ringkasan"]];
+  lastGroups.forEach((g,gi)=>{
+    const st=g.exact?"DUPLIKAT IDENTIK":"TEKS MIRIP";
+    g.members.forEach(({row,score,isBase})=>{
+      out.push([`Grup ${gi+1}`,g.members.length,isBase?st:"ANGGOTA",`${((isBase?g.maxScore:score)*100).toFixed(1)}%`,row.dateID,row.rowNumber,row.dValue,lastHeaders.map(h=>`${h}: ${row.vals[h]??""}`).join(" | ")]);
+    });
+  });
+  const blob=new Blob(["\uFEFF"+out.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=Object.assign(document.createElement("a"),{href:url,download:`${sourceName.replace(/\.[^.]+$/,"")||"hasil"}_similarity.csv`});
+  document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+async function loadFile(file){
+  if(!file)return;
+  if(!/\.(xls|xlsx)$/i.test(file.name))return setStatus("Pilih file XLS atau XLSX.","error");
+  if(typeof XLSX==="undefined")return setStatus("Pustaka xlsx.full.min.js tidak ditemukan.","error");
+  setStatus("Membaca file...");$("analyzeBtn").disabled=true;
+  try{
+    wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+    sourceName=file.name;
+    $("threshold").disabled=$("thresholdInput").disabled=$("analyzeBtn").disabled=false;
+    $("fileLabel").textContent=file.name;$("stats").hidden=$("resultsPanel").hidden=true;
+    setStatus(`${file.name} berhasil dibaca · ${wb.SheetNames.length} worksheet.`,"success");
+  }catch(e){wb=null;setStatus("Gagal membaca file: "+e.message,"error");}
+}
+
+$("fileInput").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value="";});
+$("analyzeBtn").addEventListener("click",analyze);
+$("exportBtn").addEventListener("click",exportCSV);
+$("threshold").addEventListener("input",()=>syncThreshold($("threshold").value,{commitInput:true}));
+$("thresholdInput").addEventListener("input",()=>{
+  if($("thresholdInput").value==="")return;
+  const n=Number.parseInt($("thresholdInput").value,10);
+  if(Number.isFinite(n))$("threshold").value=String(clampThreshold(n));
+});
+$("thresholdInput").addEventListener("change",()=>syncThreshold($("thresholdInput").value,{commitInput:true}));
+$("thresholdInput").addEventListener("blur",()=>syncThreshold($("thresholdInput").value,{commitInput:true}));
+["dragenter","dragover"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("dragover");}));
+["dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("dragover");}));
+$("drop").addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,1542 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b3b">
+<title>Spreadsheet Workspace</title>
+
+<script>
+(function () {
+  try {
+    const saved = localStorage.getItem("workspace-theme");
+    document.documentElement.dataset.theme =
+      saved || (
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark" : "light"
+      );
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
+
+<style>
+/* =====================================
+   THEME
+===================================== */
+
+:root {
+  color-scheme:light;
+  --ink:#172c3a;
+  --muted:#617582;
+  --muted2:#8798a1;
+  --line:#dce5e9;
+  --line-strong:#c8d6dc;
+  --paper:#fffdf8;
+  --canvas:#f3f6f7;
+  --navy:#142b3b;
+  --teal:#147d78;
+  --teal-soft:#e8f4f2;
+  --gold:#c8a66b;
+  --shadow:0 12px 34px rgba(22,49,63,.055);
+}
+
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --ink:#e7eeee;
+  --muted:#a1b1b9;
+  --muted2:#83969f;
+  --line:#344a54;
+  --line-strong:#49616b;
+  --paper:#1c2d37;
+  --canvas:#101d26;
+  --navy:#0c1922;
+  --teal:#70c4ba;
+  --teal-soft:#23423f;
+  --gold:#d9b477;
+  --shadow:0 12px 34px rgba(0,0,0,.2);
+}
+
+/* =====================================
+   BASE
+===================================== */
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:"Segoe UI",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.6;
+}
+
+button,input {
+  font:inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline:3px solid var(--teal);
+  outline-offset:3px;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.topbar {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:var(--navy);
+  color:white;
+  border-bottom:3px solid var(--gold);
+  box-shadow:0 5px 16px rgba(16,43,52,.12);
+}
+
+.topbar-inner {
+  width:min(1180px,calc(100% - 48px));
+  min-height:68px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:white;
+  text-decoration:none;
+}
+
+.brand-mark {
+  width:38px;
+  height:38px;
+  border:1px solid #8db5b8;
+  border-radius:5px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:3px;
+  padding:8px;
+}
+
+.brand-mark span {
+  width:4px;
+  border-radius:3px;
+  background:#8fd1c8;
+}
+
+.brand-mark span:nth-child(1) {height:9px}
+.brand-mark span:nth-child(2) {height:16px}
+.brand-mark span:nth-child(3) {height:12px}
+
+.brand-copy {
+  display:flex;
+  flex-direction:column;
+  line-height:1.3;
+}
+
+.brand-copy strong {
+  font-size:15px;
+  letter-spacing:.6px;
+}
+
+.brand-copy strong span {
+  color:#e5bd75;
+}
+
+.brand-copy small {
+  color:#b2c4cc;
+  font-size:10px;
+  letter-spacing:1.2px;
+}
+
+.theme-toggle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border:1px solid #ffffff45;
+  border-radius:4px;
+  background:#ffffff10;
+  color:white;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.theme-toggle:hover {
+  border-color:var(--gold);
+  background:#ffffff20;
+}
+
+/* =====================================
+   MAIN
+===================================== */
+
+.app {
+  width:min(1080px,calc(100% - 48px));
+  margin:auto;
+  padding:42px 0 35px;
+}
+
+/* =====================================
+   INTRO
+===================================== */
+
+.intro {
+  display:grid;
+  grid-template-columns:1.35fr .8fr;
+  gap:38px;
+  align-items:center;
+  margin-bottom:30px;
+  padding:15px 0 30px;
+  border-bottom:1px solid var(--line-strong);
+}
+
+.eyebrow,
+.section-kicker {
+  color:#9a701f;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+}
+
+.eyebrow {
+  margin:0 0 15px;
+}
+
+h1,h2,h3 {
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+
+h1 {
+  margin:0;
+  color:var(--navy);
+  font-size:clamp(42px,5.2vw,60px);
+  line-height:1.07;
+  letter-spacing:-2px;
+  font-weight:800;
+}
+
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] .panel h2 {
+  color:var(--ink);
+}
+
+h1 span {
+  color:var(--teal);
+}
+
+.subtitle {
+  max-width:590px;
+  margin:18px 0 20px;
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.7;
+}
+
+.intro-points {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 17px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:600;
+}
+
+.intro-aside {
+  padding:22px 23px;
+  background:var(--navy);
+  color:white;
+  border-radius:5px;
+  border-bottom:4px solid var(--gold);
+  box-shadow:0 15px 30px rgba(20,43,59,.12);
+}
+
+.aside-top {
+  display:flex;
+  justify-content:space-between;
+  padding-bottom:13px;
+  border-bottom:1px solid #ffffff30;
+  color:#b6cbd1;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.3px;
+}
+
+.aside-index {
+  color:#e5bd75;
+}
+
+.workflow-line {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 0;
+  border-bottom:1px solid #ffffff20;
+}
+
+.workflow-number {
+  width:35px;
+  height:35px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--gold);
+  color:#edc978;
+  font-size:12px;
+  font-weight:800;
+}
+
+.workflow-line div {
+  display:flex;
+  flex-direction:column;
+}
+
+.workflow-line strong {
+  font-size:14px;
+}
+
+.workflow-line small {
+  color:#b5c9cf;
+  font-size:11px;
+}
+
+/* =====================================
+   DIRECTORY PANEL
+===================================== */
+
+.panel {
+  position:relative;
+  margin-bottom:23px;
+  padding:28px 29px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:5px;
+  box-shadow:var(--shadow);
+}
+
+.panel::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:55px;
+  height:4px;
+  background:var(--gold);
+}
+
+.panel-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.section-kicker {
+  font-size:11px;
+}
+
+.panel h2 {
+  margin:5px 0;
+  color:var(--navy);
+  font-size:29px;
+  line-height:1.25;
+}
+
+.panel-description {
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.heading-icon {
+  width:43px;
+  height:43px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:var(--teal-soft);
+  color:var(--teal);
+  font-size:24px;
+}
+
+/* =====================================
+   SEARCH
+===================================== */
+
+.directory-toolbar {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:17px;
+}
+
+.search-box {
+  height:47px;
+  max-width:680px;
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 13px;
+  border:1px solid var(--line-strong);
+  border-radius:4px;
+  background:var(--canvas);
+  color:var(--muted);
+  transition:.2s;
+}
+
+.search-box:focus-within {
+  border-color:var(--teal);
+  box-shadow:0 0 0 3px rgba(20,125,120,.12);
+}
+
+.search-icon {
+  font-size:22px;
+  line-height:1;
+}
+
+.search-box input {
+  width:100%;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--ink);
+  font-size:14px;
+}
+
+.search-box input::placeholder {
+  color:var(--muted2);
+}
+
+.search-box kbd {
+  flex-shrink:0;
+  padding:3px 6px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:var(--paper);
+  color:var(--muted);
+  font-size:10px;
+}
+
+.directory-count {
+  display:flex;
+  align-items:baseline;
+  gap:7px;
+  padding-left:12px;
+  border-left:2px solid var(--gold);
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.directory-count strong {
+  color:var(--teal);
+  font-size:24px;
+}
+
+/* =====================================
+   CATEGORY FILTERS
+===================================== */
+
+.category-filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:19px;
+}
+
+.filter-button {
+  min-height:35px;
+  padding:7px 14px;
+  border:1px solid var(--line-strong);
+  border-radius:3px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.filter-button:hover {
+  border-color:var(--teal);
+  color:var(--teal);
+}
+
+.filter-button.active {
+  border-color:var(--navy);
+  background:var(--navy);
+  color:#f0cf88;
+}
+
+:root[data-theme="dark"] .filter-button.active {
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#142b3b;
+}
+
+/* =====================================
+   APPLICATION CARDS
+===================================== */
+
+.menu-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+
+.menu-card {
+  min-width:0;
+  min-height:215px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:17px;
+  border:1px solid var(--line);
+  border-top:4px solid var(--gold);
+  border-radius:4px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:var(--shadow);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+
+.menu-card:hover {
+  transform:translateY(-3px);
+  border-color:var(--teal);
+  box-shadow:0 15px 30px rgba(16,43,52,.12);
+}
+
+.menu-card-top {
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:13px;
+}
+
+.menu-icon {
+  width:47px;
+  height:47px;
+  display:grid;
+  place-items:center;
+  border-radius:4px;
+  background:var(--navy);
+  color:#e7bf74;
+  font-size:26px;
+  font-weight:800;
+}
+
+.menu-number {
+  color:var(--muted2);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.menu-category {
+  margin-bottom:4px;
+  color:var(--teal);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.menu-title {
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.35;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.menu-description {
+  margin:7px 0 13px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+/* =====================================
+   STATUS
+===================================== */
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 7px;
+  border-radius:3px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.4px;
+  white-space:nowrap;
+}
+
+.status.ready {
+  background:#e4f5eb;
+  color:#147d55;
+}
+
+.status.pending {
+  background:#fbf0d9;
+  color:#986d20;
+}
+
+:root[data-theme="dark"] .status.ready {
+  background:#234b3b;
+  color:#9ce2b7;
+}
+
+:root[data-theme="dark"] .status.pending {
+  background:#51412a;
+  color:#f1cd86;
+}
+
+/* =====================================
+   CARD ACTION BUTTON
+===================================== */
+
+.menu-action {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:auto;
+  padding-top:13px;
+  border-top:1px solid var(--line);
+}
+
+.open-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:7px 11px;
+  border:1px solid var(--teal);
+  border-radius:3px;
+  background:var(--teal);
+  color:white;
+  text-decoration:none;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.open-button:hover {
+  background:var(--navy);
+  border-color:var(--navy);
+  color:white;
+}
+
+.open-button.disabled {
+  border-color:var(--line);
+  background:var(--canvas);
+  color:var(--muted2);
+  cursor:not-allowed;
+}
+
+:root[data-theme="dark"] .open-button {
+  color:#102b30;
+}
+
+:root[data-theme="dark"] .open-button:hover {
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#142b3b;
+}
+
+.menu-card.placeholder .menu-icon {
+  background:var(--teal-soft);
+  color:var(--teal);
+}
+
+/* =====================================
+   EMPTY STATE
+===================================== */
+
+.empty-state {
+  padding:40px 15px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.empty-state[hidden] {
+  display:none;
+}
+
+.empty-state strong {
+  color:var(--ink);
+}
+
+.empty-state p {
+  margin:5px 0 0;
+  font-size:13px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.directory-foot {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:20px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  color:var(--muted2);
+  font-size:11px;
+}
+
+.footer {
+  margin-top:25px;
+  padding-top:17px;
+  border-top:3px solid var(--navy);
+  color:var(--muted);
+  font-size:13px;
+}
+
+.footer strong {
+  color:var(--ink);
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media(max-width:900px) {
+  .intro {
+    grid-template-columns:1fr;
+    gap:24px;
+  }
+
+  .menu-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px) {
+  .topbar-inner {
+    width:calc(100% - 26px);
+    min-height:57px;
+  }
+
+  .brand {
+    gap:8px;
+  }
+
+  .brand-mark {
+    width:32px;
+    height:32px;
+  }
+
+  .brand-copy strong {
+    font-size:11px;
+  }
+
+  .brand-copy small {
+    font-size:8px;
+    letter-spacing:.8px;
+  }
+
+  .theme-toggle {
+    padding:6px 8px;
+    font-size:10px;
+  }
+
+  .app {
+    width:calc(100% - 26px);
+    padding-top:23px;
+  }
+
+  .intro {
+    gap:19px;
+    padding:5px 0 22px;
+  }
+
+  h1 {
+    font-size:clamp(39px,10vw,53px);
+  }
+
+  .subtitle {
+    margin:14px 0;
+    font-size:14px;
+  }
+
+  .intro-points {
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .intro-aside {
+    padding:19px 16px;
+  }
+
+  .panel {
+    padding:21px 14px;
+  }
+
+  .panel-heading {
+    gap:10px;
+    margin-bottom:17px;
+  }
+
+  .panel h2 {
+    font-size:25px;
+  }
+
+  .panel-description {
+    font-size:12px;
+  }
+
+  .heading-icon {
+    width:36px;
+    height:36px;
+    font-size:20px;
+  }
+
+  .directory-toolbar {
+    gap:9px;
+  }
+
+  .search-box {
+    height:43px;
+    padding:0 9px;
+    gap:7px;
+  }
+
+  .search-box input {
+    font-size:12px;
+  }
+
+  .search-box kbd {
+    display:none;
+  }
+
+  .directory-count {
+    padding-left:8px;
+  }
+
+  .directory-count strong {
+    font-size:20px;
+  }
+
+  .category-filters {
+    gap:6px;
+  }
+
+  .filter-button {
+    padding:6px 9px;
+    font-size:11px;
+  }
+
+  .menu-grid {
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .menu-card {
+    min-height:180px;
+    padding:14px;
+  }
+
+  .menu-title {
+    font-size:16px;
+  }
+
+  .menu-description {
+    font-size:12px;
+  }
+
+  .directory-foot {
+    flex-direction:column;
+    gap:5px;
+  }
+}
+
+@media(max-width:360px) {
+  .brand-copy strong {
+    font-size:10px;
+  }
+
+  .theme-toggle {
+    padding:5px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================
+     HEADER
+===================================== -->
+
+<header class="topbar">
+  <div class="topbar-inner">
+
+    <a class="brand" href="#top">
+
+      <span class="brand-mark">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+
+      <span class="brand-copy">
+        <strong>SPREADSHEET <span>WORKSPACE</span></strong>
+        <small>EXCEL · CSV · REPORT UTILITY</small>
+      </span>
+
+    </a>
+
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      type="button"
+      aria-label="Ganti tema">
+
+      <span id="themeIcon">☾</span>
+      <span id="themeLabel">Night mode</span>
+
+    </button>
+
+  </div>
+</header>
+
+
+<!-- =====================================
+     MAIN
+===================================== -->
+
+<main class="app" id="top">
+
+  <!-- INTRO -->
+
+  <section class="intro">
+
+    <div class="intro-copy">
+
+      <p class="eyebrow">
+        WORKSPACE · APPLICATION CENTER
+      </p>
+
+      <h1>
+        All your tools.<br>
+        <span>One workspace.</span>
+      </h1>
+
+      <p class="subtitle">
+        Pusat akses untuk seluruh aplikasi pengolahan
+        Excel dan CSV. Pilih IA AR atau Receiving
+        sesuai kebutuhan pekerjaan.
+      </p>
+
+      <div class="intro-points">
+        <span>✓ Akses dari satu tempat</span>
+        <span>✓ Pencarian cepat</span>
+        <span>✓ File tetap terpisah</span>
+      </div>
+
+    </div>
+
+    <aside class="intro-aside">
+
+      <div class="aside-top">
+        <span>WORKFLOW</span>
+        <span class="aside-index">01 — 03</span>
+      </div>
+
+      <div class="workflow-line">
+        <span class="workflow-number">01</span>
+        <div>
+          <strong>Pilih kategori</strong>
+          <small>IA AR atau Receiving</small>
+        </div>
+      </div>
+
+      <div class="workflow-line">
+        <span class="workflow-number">02</span>
+        <div>
+          <strong>Pilih aplikasi</strong>
+          <small>Temukan alat yang dibutuhkan</small>
+        </div>
+      </div>
+
+      <div class="workflow-line">
+        <span class="workflow-number">03</span>
+        <div>
+          <strong>Mulai bekerja</strong>
+          <small>Buka aplikasi terkait</small>
+        </div>
+      </div>
+
+    </aside>
+
+  </section>
+
+
+  <!-- APPLICATION DIRECTORY -->
+
+  <section class="panel">
+
+    <div class="panel-heading">
+
+      <div>
+        <span class="section-kicker">
+          APPLICATION DIRECTORY
+        </span>
+
+        <h2>Daftar aplikasi</h2>
+
+        <p class="panel-description">
+          Pilih salah satu dari dua kategori alat di bawah ini.
+        </p>
+      </div>
+
+      <span class="heading-icon">▦</span>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <div class="directory-toolbar">
+
+      <label class="search-box" for="toolSearch">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          id="toolSearch"
+          type="search"
+          placeholder="Cari nama atau fungsi aplikasi..."
+          autocomplete="off">
+
+        <kbd>Ctrl K</kbd>
+
+      </label>
+
+      <div class="directory-count">
+        <strong id="visibleCount">07</strong>
+        MENU
+      </div>
+
+    </div>
+
+
+    <!-- CATEGORY FILTER -->
+
+    <div class="category-filters">
+
+      <button
+        class="filter-button active"
+        data-filter="all"
+        type="button">
+        Semua
+      </button>
+
+      <button
+        class="filter-button"
+        data-filter="IA AR"
+        type="button">
+        ▤ IA AR
+      </button>
+
+      <button
+        class="filter-button"
+        data-filter="Receiving"
+        type="button">
+        ⌕ Receiving
+      </button>
+
+    </div>
+
+
+    <!-- APPLICATION CARDS -->
+
+    <div
+      class="menu-grid"
+      id="menuGrid"
+      aria-live="polite">
+    </div>
+
+
+    <!-- EMPTY STATE -->
+
+    <div class="empty-state" id="emptyState" hidden>
+      <strong>Menu tidak ditemukan</strong>
+      <p>Coba kata kunci lainnya.</p>
+    </div>
+
+
+    <!-- DIRECTORY FOOT -->
+
+    <div class="directory-foot">
+      <span id="totalMenu">7 menu tersedia</span>
+      <span>Spreadsheet Workspace · 2026</span>
+    </div>
+
+  </section>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+    <strong>Spreadsheet Workspace</strong>
+    · Dashboard pusat untuk aplikasi pengolahan
+    dan pemeriksaan Excel/CSV.
+  </footer>
+
+</main>
+
+
+<script>
+
+/* =========================================
+   1. KONFIGURASI APLIKASI
+
+   category:
+   "IA AR" atau "Receiving"
+
+   url:
+   URL relatif:
+   "./Nama File.html"
+
+   URL online:
+   "https://website.com"
+
+   URL kosong:
+   ""
+========================================= */
+
+const menus = [
+
+  {
+    title: "Rekap Multipurpose Voucher (MPV)",
+    description: "Rekap MPV otomatis dari Daily Refund List. (periksa lagi nomor kamar dan deskripsinya)",
+    category: "IA AR",
+    url: "./Rekap MPV Otomatis.html"
+  },
+
+  {
+    title: "Rekap Official Receipt (OR)",
+    description: "Rekap OR otomatis dari Detail Cash Cashier (hanya nomor OR dan nominal, tetap isi nama tamu secara manual)",
+    category: "IA AR",
+    url: "./Rekap OR Otomatis.html"
+  },
+
+  {
+    title: "Pencari Duplikat City Ledger Transfer (CL)",
+    description: "Mencari duplikat nama di City Ledger Transfer untuk mendeteksi kasus seperti double check-in",
+    category: "IA AR",
+    url: "./Cek Duplikat City Ledger.html"
+  },
+
+  {
+    title: "Rate Distribution",
+    description: "Aplikasi untuk membuat rekap laporan otomatis.",
+    category: "IA AR",
+    url: ""
+  },
+
+  {
+    title: "Rekap Pemasukan Outlet Hotel",
+    description: "Rekap otomatis transaksi semua outlet hotel dari Daily Cashier Record (Miscellaneous Charge tetap harus manual)",
+    category: "IA AR",
+    url: "./Rekap Outlet.html"
+  },
+
+  {
+    title: "Rekap Laporan Belanja Harian Food",
+    description: "Merekap dari Daily Receiving Record dan mengambil Cost Of Food dan Cost Of Banquet",
+    category: "Receiving",
+    url: "./LBH Food.html"
+  },
+
+  {
+    title: "Rekap Leftover Restoran",
+    description: "Rekap Leftover otomatis (sesuaikan lagi Remarknya)",
+    category: "Receiving",
+    url: ""
+  }
+
+];
+
+
+/* =========================================
+   2. URL VALIDATION
+
+   Mendukung:
+   - file://
+   - http://
+   - https://
+   - URL relatif
+   - Nama file dengan spasi
+
+   URL relatif dihitung dari lokasi index.html.
+========================================= */
+
+function getValidUrl(rawUrl) {
+
+  const value = String(rawUrl || "").trim();
+
+  if (!value) return null;
+
+  try {
+
+    // Normalisasi spasi pada nama file.
+    const normalizedValue = value.replace(/ /g, "%20");
+
+    const url = new URL(
+      normalizedValue,
+      document.baseURI
+    );
+
+    const allowedProtocols = [
+      "file:",
+      "http:",
+      "https:"
+    ];
+
+    if (!allowedProtocols.includes(url.protocol)) {
+      return null;
+    }
+
+    return url.href;
+
+  } catch (error) {
+
+    return null;
+
+  }
+
+}
+
+
+/* =========================================
+   3. HTML ESCAPING
+========================================= */
+
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+
+}
+
+
+/* =========================================
+   4. RENDER MENU
+========================================= */
+
+const menuGrid = document.getElementById("menuGrid");
+
+const searchInput = document.getElementById("toolSearch");
+
+const emptyState = document.getElementById("emptyState");
+
+let activeFilter = "all";
+
+
+function renderMenus() {
+
+  const keyword = searchInput.value.trim().toLowerCase();
+
+  const filtered = menus.filter(menu => {
+
+    const categoryMatch =
+      activeFilter === "all" ||
+      menu.category === activeFilter;
+
+    const searchText = (
+      menu.title + " " +
+      menu.description + " " +
+      menu.category
+    ).toLowerCase();
+
+    return categoryMatch && searchText.includes(keyword);
+
+  });
+
+
+  menuGrid.innerHTML = filtered.map(menu => {
+
+    const index = menus.indexOf(menu) + 1;
+
+    const validUrl = getValidUrl(menu.url);
+
+    const isReady = Boolean(validUrl);
+
+    // Hanya dua ikon berdasarkan kategori.
+    const icon =
+      menu.category === "IA AR" ? "▤" : "⌕";
+
+    const categoryLabel =
+      menu.category === "IA AR"
+      ? "IA AR"
+      : "RECEIVING";
+
+
+    // Status ditentukan otomatis.
+    const status = isReady
+
+      ? `<span class="status ready">
+           ● AKTIF
+         </span>`
+
+      : `<span class="status pending">
+           ● BELUM DIATUR
+         </span>`;
+
+
+    // Tombol berubah berdasarkan validitas URL.
+    const button = isReady
+
+      ? `<a
+           class="open-button"
+           href="${escapeHTML(validUrl)}"
+           target="_blank"
+           rel="noopener noreferrer">
+           BUKA APLIKASI ↗
+         </a>`
+
+      : `<button
+           class="open-button disabled"
+           type="button"
+           disabled>
+           URL BELUM DIATUR
+         </button>`;
+
+
+    return `
+
+      <article class="menu-card ${isReady ? "ready" : "placeholder"}">
+
+        <div class="menu-card-top">
+
+          <span class="menu-icon">
+            ${icon}
+          </span>
+
+          <span class="menu-number">
+            ${String(index).padStart(2,"0")}
+          </span>
+
+        </div>
+
+        <div class="menu-category">
+          ${categoryLabel}
+        </div>
+
+        <strong class="menu-title">
+          ${escapeHTML(menu.title)}
+        </strong>
+
+        <p class="menu-description">
+          ${escapeHTML(menu.description)}
+        </p>
+
+        <div class="menu-action">
+
+          ${status}
+
+          ${button}
+
+        </div>
+
+      </article>
+
+    `;
+
+  }).join("");
+
+
+  // Update jumlah hasil pencarian.
+  document.getElementById("visibleCount").textContent =
+    String(filtered.length).padStart(2,"0");
+
+
+  // Tampilkan pesan jika hasil kosong.
+  emptyState.hidden = filtered.length !== 0;
+
+  // Update jumlah keseluruhan menu.
+  document.getElementById("totalMenu").textContent =
+    `${menus.length} menu tersedia`;
+
+}
+
+
+/* =========================================
+   5. SEARCH
+========================================= */
+
+searchInput.addEventListener("input", renderMenus);
+
+
+document.addEventListener("keydown", event => {
+
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "k"
+  ) {
+
+    event.preventDefault();
+
+    searchInput.focus();
+
+  }
+
+
+  if (
+    event.key === "Escape" &&
+    document.activeElement === searchInput
+  ) {
+
+    searchInput.value = "";
+
+    renderMenus();
+
+    searchInput.blur();
+
+  }
+
+});
+
+
+/* =========================================
+   6. CATEGORY FILTER
+========================================= */
+
+document.querySelectorAll(".filter-button")
+  .forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      activeFilter = button.dataset.filter;
+
+      document.querySelectorAll(".filter-button")
+        .forEach(item => {
+
+          item.classList.toggle(
+            "active",
+            item === button
+          );
+
+        });
+
+      renderMenus();
+
+    });
+
+  });
+
+
+/* =========================================
+   7. NIGHT / LIGHT MODE
+========================================= */
+
+const themeToggle =
+  document.getElementById("themeToggle");
+
+
+function setTheme(theme, save = true) {
+
+  document.documentElement.dataset.theme = theme;
+
+  const isDark = theme === "dark";
+
+  document.getElementById("themeIcon").textContent =
+    isDark ? "☀" : "☾";
+
+  document.getElementById("themeLabel").textContent =
+    isDark ? "Light mode" : "Night mode";
+
+  themeToggle.setAttribute(
+    "aria-pressed",
+    String(isDark)
+  );
+
+  if (save) {
+
+    try {
+
+      localStorage.setItem("workspace-theme", theme);
+
+    } catch (error) {}
+
+  }
+
+}
+
+
+// Initialize theme.
+setTheme(
+  document.documentElement.dataset.theme || "light",
+  false
+);
+
+
+themeToggle.addEventListener("click", () => {
+
+  const current =
+    document.documentElement.dataset.theme;
+
+  setTheme(
+    current === "dark" ? "light" : "dark"
+  );
+
+});
+
+
+/* =========================================
+   8. INITIALIZE
+========================================= */
+
+renderMenus();
+
+</script>
+
+</body>
+</html>

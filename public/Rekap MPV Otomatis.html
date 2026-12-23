@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Data Extractor — Offline</title>
+<!-- Letakkan xlsx.full.min.js di folder yang sama dengan file ini. -->
+<script src="./CLT_files/xlsx.full.min.js.download"></script>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#172b35;--ink-soft:#344c56;--muted:#5e747c;--muted-2:#71858b;
+  --line:#d6e0df;--line-strong:#b8cbc8;--paper:#fffdf8;--canvas:#e9efeb;
+  --navy:#102b34;--navy-2:#1c4248;--teal:#126d66;--teal-dark:#0a514c;
+  --teal-soft:#e1efea;--gold:#e4a83d;--success:#176b4a;--danger:#a92d2d;
+  --shadow:0 18px 42px rgba(16,43,52,.09);
+  font-family:'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--canvas);font-synthesis:none
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;padding:36px 24px 30px;min-height:100vh;color:var(--ink);
+  background-color:var(--canvas);
+  background-image:linear-gradient(#183c4210 1px,transparent 1px),linear-gradient(90deg,#183c4209 1px,transparent 1px);
+  background-size:32px 32px;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased
+}
+main{width:min(1200px,100%);margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:11px;margin:0 0 12px;color:#9b6412;font-size:12px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
+.eyebrow:before{content:"";display:inline-block;width:38px;height:4px;background:var(--gold)}
+h1{position:relative;margin:0;max-width:850px;color:var(--navy);font-size:clamp(42px,6vw,72px);font-weight:850;line-height:1.02;letter-spacing:-3.5px}
+h1:after{content:"";display:block;width:88px;height:6px;margin-top:14px;background:var(--gold);transform:skewX(-22deg)}
+.lead{max-width:760px;margin:22px 0 18px;color:#526970;font-size:17px;line-height:1.7}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #c7d9cf;border-radius:3px;background:#e2eee5;color:#15594e;font-size:11px;font-weight:900;letter-spacing:1.1px}
+.panel{position:relative;margin-top:24px;padding:clamp(20px,3vw,32px);border:1px solid #d3dfda;border-radius:4px;background:var(--paper);box-shadow:var(--shadow)}
+.panel:before{content:"";position:absolute;top:-1px;left:-1px;width:64px;height:5px;background:var(--gold)}
+.drop{position:relative;display:block;overflow:hidden;padding:38px 18px;border:2px dashed #9bb9af;border-radius:4px;background:linear-gradient(135deg,#f8faf4 0%,#edf4ee 100%);color:var(--ink-soft);text-align:center;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.drop:after{content:"XLS / XLSX · INPUT";position:absolute;left:14px;top:10px;color:#8b9e96;font-size:9px;font-weight:900;letter-spacing:1.5px;pointer-events:none}
+.drop:hover,.drop.dragover{border-color:var(--teal);background:#e9f3ed;box-shadow:inset 0 0 0 3px #126d6610}
+.drop>div:first-child{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:4px;background:var(--navy);color:#f2c46a;font-size:29px!important}
+.drop strong{display:block;color:var(--navy);font-size:20px;letter-spacing:-.3px}
+.drop small{display:block;margin-top:8px;color:var(--muted);font-size:14px;line-height:1.6}
+#fileInput{display:none}
+.muted{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:24px 0;border:1px solid #cfdcd4;background:#f8f8f0}
+.stat{min-width:0;padding:17px 20px;border:0;border-right:1px solid #d6e0d7;border-radius:0;background:transparent}
+.stat:last-child{border-right:0}
+.stat span{display:block;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.stat strong{display:block;margin-top:6px;color:var(--navy);font-size:clamp(22px,2.8vw,30px);line-height:1.3;letter-spacing:-.7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.date-warning{margin-top:18px;padding:13px 16px;border:1px solid #e8d4a2;border-left:4px solid var(--gold);border-radius:3px;background:#f8f0dc;color:#66532d;font-size:13px;line-height:1.7}
+.alert-gap{margin-top:14px;padding:12px 16px;border:1px solid #efc2bd;border-left:4px solid var(--danger);border-radius:3px;background:#fff2f0;color:#872222;font-size:13px;line-height:1.65;display:none}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:28px 0 13px;padding-bottom:12px;border-bottom:2px solid var(--navy)}
+.toolbar h2{margin:0;color:var(--navy);font-size:clamp(21px,2.5vw,26px);line-height:1.25;letter-spacing:-.6px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 18px;border:1px solid transparent;border-radius:4px;font:700 13px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.15px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:active:not(:disabled){transform:translateY(1px)}
+.primary{background:var(--teal);color:#fff;box-shadow:4px 4px 0 #d7a743}
+.primary:hover:not(:disabled){background:var(--teal-dark);box-shadow:5px 6px 0 #d7a743;transform:translate(-1px,-1px)}
+.secondary{background:transparent;border-color:#a9bdb5;color:var(--navy)}
+.secondary:hover:not(:disabled){background:#edf3ee;border-color:var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible,label:focus-visible,summary:focus-visible{outline:3px solid #56a9a1;outline-offset:3px}
+.tablewrap{max-height:430px;overflow:auto;border:1px solid #cbd9d2;border-radius:3px;background:#fff;box-shadow:inset 0 1px 0 #fff}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}
+th,td{padding:12px 14px;border-bottom:1px solid #e4ebe5;text-align:left}
+th{position:sticky;top:0;z-index:1;background:var(--navy);color:#f5f3e9;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+td{color:#2b424f;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(even){background:#f3f6f0}
+tbody tr:hover{background:#e6f1e9}
+tbody tr:last-child td{border-bottom:0}
+td.mv-anomali{background:#ffe5e5!important;color:#a92d2d!important;font-weight:800}
+td.cell-empty-flag{background:#fff8e6!important;color:#8a5600!important;font-style:italic}
+tr.row-placeholder td{background:#fff5db!important;color:#7a4f04!important}
+tr.row-gap td:first-child{box-shadow:inset 4px 0 0 #d48a14}
+.badge-flag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fff0cc;color:#8a5600;font-size:10px;font-weight:800;vertical-align:middle}
+.badge-empty{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#fde68a;color:#78350f;font-size:9px;font-weight:800;vertical-align:middle}
+.badge-anom{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#ffd8d8;color:#991b1b;font-size:10px;font-weight:800;vertical-align:middle}
+.badge-placeholder{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:#f5d08a;color:#663c00;font-size:9px;font-weight:800;vertical-align:middle}
+.status{margin-top:13px;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.success{color:#176b4a}.error{color:#a92d2d}
+.toast-stack{position:fixed;top:14px;left:14px;z-index:9999;width:min(420px,calc(100vw - 28px));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid #d6e0df;border-left:5px solid #4778a8;border-radius:4px;background:#fffdf8;color:#263128;box-shadow:0 10px 32px #18251b24;font-size:13px;line-height:1.55;overflow-wrap:anywhere;animation:toastIn .18s ease-out}
+.toast.success{border-left-color:#27834b}.toast.error{border-left-color:#b63d31}.toast.warning{border-left-color:#c28a18}.toast.info{border-left-color:#4778a8}.toast strong{display:block;margin-bottom:2px}.toast .symbol{font-weight:900;font-size:16px;line-height:1.3}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.legend span{padding:6px 9px;border:1px solid #d5e3d8;border-radius:3px;background:#e2eee5;color:#15594e;font-size:11px;font-weight:800}
+.legend .off{background:#eef0eb;color:#718078;border-color:#e0e5df}
+details{margin-top:22px;padding:0;border:1px solid #d3dfda;border-radius:4px;background:#fbfcf7}
+summary{padding:14px 16px;background:#f0f4ed;color:var(--navy);font-size:14px;font-weight:800;cursor:pointer}
+details[open] summary{border-bottom:1px solid #d3dfda}
+details>*:not(summary){margin-left:15px;margin-right:15px}
+details .legend{margin-top:15px}
+details .diag{margin-bottom:15px}
+.diag td{max-width:300px;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+.diag tbody tr.bad{background:#fff1ee}.diag tbody tr.good{background:#eaf5eb}
+.foot{margin:22px 0 0;padding:16px 0 0;border-top:2px solid var(--navy);color:var(--muted);font-size:12px;line-height:1.75}
+.foot b{color:var(--navy)}
+@media(max-width:700px){
+ body{padding:25px 14px 20px;background-size:24px 24px}
+ h1{font-size:clamp(39px,10vw,56px);letter-spacing:-2.2px}
+ .lead{font-size:16px;margin:17px 0}
+ .panel{padding:20px 16px;margin-top:18px}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat{padding:14px 12px;border-bottom:1px solid #d6e0d7}
+ .stat:nth-child(2){border-right:0}
+ .stat:last-child{grid-column:1/-1;border-right:0;border-bottom:0}
+ .toolbar{align-items:stretch;flex-direction:column}
+ .toolbar button{width:100%}
+ .drop{padding:36px 12px 25px}
+ .drop strong{font-size:18px}
+ th,td{padding:10px 11px;font-size:12px}
+ .date-warning{font-size:12px;padding:12px}
+ .toast-stack{top:10px;left:10px;width:calc(100vw - 20px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+<main>
+  <div class="eyebrow">Shortcutanto</div>
+  <h1>Rekap Multi Purpose Voucher Otomatis</h1>
+  <p class="lead">Ambil Tanggal, Nama Tamu, Nomor MPV, Nomor Kamar Otomatis. Buka Open Night Audit Report -&gt; Daily Refund List -&gt; View -&gt; Export ke .xlsx</p>
+  
+  <section class="panel">
+    <label id="dropzone" class="drop" for="fileInput">
+      <div style="font-size:34px;margin-bottom:10px">▤</div>
+      <strong>Pilih atau jatuhkan file Excel di sini</strong>
+      <small>Mendukung .xls dan .xlsx</small>
+    </label>
+    <input id="fileInput" type="file" accept=".xls,.xlsx">
+    <div id="fileInfo" class="muted">Belum ada file yang dipilih.</div>
+
+    <div class="stats">
+      <div class="stat"><span>Baris valid</span><strong id="validCount">0</strong></div>
+      <div class="stat"><span>Baris dilewati</span><strong id="skippedCount">0</strong></div>
+      <div class="stat"><span>Total harga</span><strong id="totalPrice">Rp0</strong></div>
+    </div>
+
+    <div class="date-warning" role="note">⚠ <b>Peringatan:</b> setelah ditempel, tampilan tanggal dapat berubah mengikuti format sel tujuan di Excel (misalnya General, Date, Accounting, atau Custom). Jika ingin tampilan tetap seperti <b>10 November 2026</b>, format sel tujuan sebagai <b>Text</b> sebelum paste, atau periksa kembali format tanggal setelah ditempel.</div>
+
+    <div id="gapAlert" class="alert-gap" role="alert"></div>
+
+    <div class="toolbar">
+      <h2>Hasil ekstraksi</h2>
+      <button id="copyBtn" class="primary" disabled="">Salin ke Clipboard</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Tanggal</th><th>Nama Orang</th><th>Nomor MV</th><th>Harga</th><th>Nomor Referensi</th><th>Keterangan</th></tr></thead>
+        <tbody id="resultBody"><tr><td colspan="6" style="text-align:center;color:#727c72">Pilih file untuk menampilkan hasil.</td></tr></tbody>
+      </table>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">Menunggu file Excel.</div>
+
+    <details open="">
+      <summary>⌕ Peta pembacaan dan diagnosis sumber</summary>
+      <div class="legend">
+        <span>● B → Nomor MV</span><span>● D → Nama / nomor</span><span>● G → Harga</span><span class="off">○ Kolom lain diabaikan</span>
+      </div>
+      <div id="diagnosticSummary" class="status">Pilih file untuk memeriksa sel yang dibaca.</div>
+      <div class="tablewrap diag">
+        <table>
+          <thead><tr><th>Baris</th><th>B ●</th><th>D ●</th><th>G ●</th><th>Pemeriksaan</th></tr></thead>
+          <tbody id="diagnosticBody"><tr><td colspan="5">Belum ada data.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted">Diagnosis menampilkan maksimal 100 baris berisi data.</p>
+    </details>
+
+    <p class="foot"><b>@mrhuwaidi</b></p>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fileInput = $("fileInput"), dropzone = $("dropzone"), copyBtn = $("copyBtn");
+const MAX_MV_DISTANCE = 500n;
+const MAX_PLACEHOLDER_SPAN = 200n;
+let outputRows = [], outputMeta = [], tokenCounter = 0;
+
+function status(message, type="") {
+  const el = $("status");
+  el.textContent = message;
+  el.className = "status " + type;
+}
+function notify(message, type="info", title="") {
+  const stack = $("toastStack");
+  const toast = document.createElement("div");
+  toast.className = "toast " + type;
+  const symbol = document.createElement("span");
+  symbol.className = "symbol";
+  symbol.textContent = type === "success" ? "✓" : type === "error" ? "✕" : type === "warning" ? "⚠" : "ℹ";
+  const content = document.createElement("div");
+  if (title) {
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    content.appendChild(heading);
+  }
+  const detail = document.createElement("div");
+  detail.textContent = message;
+  content.appendChild(detail);
+  toast.append(symbol, content);
+  stack.prepend(toast);
+  while (stack.children.length > 4) stack.lastElementChild.remove();
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-5px)";
+    setTimeout(() => toast.remove(), 220);
+  }, 6500);
+}
+function clean(value) {
+  return String(value ?? "").replace(/[\u00A0\u202F\u2007]/g, " ").trim();
+}
+function cellValue(sheet, col, row) {
+  const cell = sheet[`${col}${row}`];
+  return cell && cell.v != null ? cell.v : "";
+}
+function toProperName(value) {
+  const text = clean(value).replace(/\s+/g, " ");
+  if (!text) return "";
+  return text.split(" ").map(word => {
+    return word.split("-").map(part => {
+      const stripped = part.replace(/\.+$/, "");
+      if (!stripped) return "";
+      if (stripped.length === 1) return stripped.toUpperCase() + ".";
+      return stripped.charAt(0).toUpperCase() + stripped.slice(1).toLowerCase();
+    }).join("-");
+  }).join(" ");
+}
+function formatRupiahEYD(amount) {
+  const num = Number.isFinite(amount) ? amount : 0;
+  const sign = num < 0 ? "-" : "";
+  const abs = Math.abs(num);
+  const hasDecimal = !Number.isInteger(abs);
+  const formatted = abs.toLocaleString("id-ID", {
+    minimumFractionDigits: hasDecimal ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+  return `${sign}Rp${formatted}`;
+}
+function toSixDigits(digits) {
+  const onlyDigits = String(digits).replace(/\D/g, "");
+  if (!onlyDigits) return null;
+  if (onlyDigits.length === 6) return onlyDigits;
+  if (onlyDigits.length < 6) return onlyDigits.padStart(6, "0");
+  return onlyDigits.slice(-6);
+}
+function parseMV(value) {
+  const text = clean(value).replace(/[‐‑‒–—]/g, "-");
+  if (!text) return null;
+
+  const mvMatch = text.match(/^MV\s*(\d+)$/i);
+  if (mvMatch) {
+    const code = toSixDigits(mvMatch[1]);
+    return { code, sortNum: BigInt(code), isPlainNumber: false, isHardAnomaly: false, rawText: text };
+  }
+
+  if (/^\d+$/.test(text)) {
+    const code = toSixDigits(text);
+    return { code, sortNum: BigInt(code), isPlainNumber: true, isHardAnomaly: false, rawText: text };
+  }
+
+  return { code: text, sortNum: null, isPlainNumber: false, isHardAnomaly: true, rawText: text };
+}
+function parsePerson(value) {
+  const text = clean(value);
+  if (!text) return { name: "", reference: "", isAnomaly: true, reason: "kosong" };
+
+  if (text.startsWith("/")) {
+    return { name: "", reference: "", isAnomaly: true, reason: "awalan garis miring" };
+  }
+
+  const parts = text.split("/").map(p => clean(p));
+  if (parts.length < 2) {
+    return { name: "", reference: "", isAnomaly: true, reason: "tanpa pemisah /" };
+  }
+
+  const reference = parts[parts.length - 1];
+  if (!/^\d+$/.test(reference)) {
+    return { name: "", reference: "", isAnomaly: true, reason: "referensi bukan angka" };
+  }
+
+  const rawName = parts.length >= 3 && /^\d+$/.test(parts[1])
+    ? parts[0]
+    : parts.slice(0, -1).join(" ");
+
+  const properName = toProperName(rawName);
+  if (!properName) {
+    return { name: "", reference: "", isAnomaly: true, reason: "nama kosong" };
+  }
+
+  return { name: properName, reference, isAnomaly: false, reason: "" };
+}
+function parseReportDate(cell) {
+  if (!cell || cell.v == null) return null;
+
+  const months = {
+    jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+    apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+    aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+    oct: 9, october: 9, nov: 10, nop: 10, november: 10,
+    dec: 11, des: 11, december: 11, desember: 11,
+    mei: 4, agu: 7, agt: 7, agustus: 7, okt: 9, oktober: 9
+  };
+  const monthNames = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  function formatParts(day, monthIndex, year) {
+    if (!Number.isInteger(day) || day < 1 || day > 31 ||
+        !Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11 ||
+        !Number.isInteger(year) || year < 1900 || year > 2200) return null;
+    const check = new Date(Date.UTC(year, monthIndex, day));
+    if (check.getUTCFullYear() !== year ||
+        check.getUTCMonth() !== monthIndex ||
+        check.getUTCDate() !== day) return null;
+    return `${day} ${monthNames[monthIndex]} ${year}`;
+  }
+
+  const candidates = [cell.v, cell.w].filter(v => v != null).map(v => String(v).trim());
+  for (const text of candidates) {
+    const match = text.match(/^(\d{1,2})[\s\-\/]+([A-Za-z]{3,9})[\s\-\/,]+(\d{2}|\d{4})$/);
+    if (match) {
+      const monthIndex = months[match[2].toLowerCase()];
+      const yearText = match[3];
+      const year = Number(yearText.length === 2 ? "20" + yearText : yearText);
+      const formatted = formatParts(Number(match[1]), monthIndex, year);
+      if (formatted) return formatted;
+    }
+    const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (iso) {
+      const formatted = formatParts(Number(iso[3]), Number(iso[2]) - 1, Number(iso[1]));
+      if (formatted) return formatted;
+    }
+  }
+
+  if (typeof cell.v === "number" && cell.z && XLSX.SSF.is_date(cell.z)) {
+    const parts = XLSX.SSF.parse_date_code(cell.v);
+    if (parts) return formatParts(parts.d, parts.m - 1, parts.y);
+  }
+
+  if (cell.v instanceof Date && !Number.isNaN(cell.v.getTime())) {
+    return formatParts(cell.v.getUTCDate(), cell.v.getUTCMonth(), cell.v.getUTCFullYear());
+  }
+  return null;
+}
+
+function parsePrice(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  let text = clean(value).replace(/\s/g, "").replace(/^(?:Rp\.?|IDR)/i, "").replace(/[.,]-$/, "");
+  if (!text) return null;
+  if (/^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(text)) {
+    text = text.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(text)) {
+    text = text.replace(/,/g, "");
+  } else if (/^-?\d+,\d+$/.test(text)) {
+    text = text.replace(",", ".");
+  } else if (!/^-?\d+(?:\.\d+)?$/.test(text)) {
+    return null;
+  }
+  const n = Number(text);
+  return Number.isFinite(n) ? n : null;
+}
+function rawNumber(n) {
+  if (Object.is(n, -0)) return "0";
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(10)));
+}
+function blankRow() {
+  const tr = document.createElement("tr"), td = document.createElement("td");
+  td.colSpan = 6; td.textContent = "Tidak ada baris valid yang ditemukan.";
+  td.style.cssText = "text-align:center;padding:25px;color:#727c72";
+  tr.appendChild(td); $("resultBody").replaceChildren(tr);
+}
+function render(rows, metaList = []) {
+  const body = $("resultBody");
+  body.replaceChildren();
+  if (!rows.length) return blankRow();
+  const frag = document.createDocumentFragment();
+  rows.forEach((row, idx) => {
+    const meta = metaList[idx] || {};
+    const tr = document.createElement("tr");
+    if (meta.isPlaceholder) tr.className = "row-placeholder";
+    if (meta.isGap) tr.className = "row-gap";
+    row.forEach((v, colIdx) => {
+      const td = document.createElement("td");
+      td.textContent = String(v);
+      if (meta.isPlaceholder && colIdx === 2) {
+        const badge = document.createElement("span");
+        badge.className = "badge-placeholder";
+        badge.textContent = "PLACEHOLDER";
+        td.appendChild(badge);
+      }
+      if (!meta.isPlaceholder && colIdx === 2 && meta.isAnomalyMV) {
+        td.className = "mv-anomali";
+        const badge = document.createElement("span");
+        badge.className = "badge-anom";
+        badge.textContent = "NON-MV";
+        td.appendChild(badge);
+      }
+      if (!meta.isPlaceholder && colIdx === 1 && meta.isAnomalyPerson) {
+        const badge = document.createElement("span");
+        badge.className = "badge-flag";
+        badge.textContent = "D DIKOSONGKAN";
+        td.appendChild(badge);
+      }
+      if (!meta.isPlaceholder && colIdx === 4 && meta.isAnomalyPerson) {
+        td.className = "cell-empty-flag";
+        const badge = document.createElement("span");
+        badge.className = "badge-empty";
+        badge.textContent = "KOSONG";
+        td.appendChild(badge);
+      }
+      if (!meta.isPlaceholder && colIdx === 0 && meta.isGap) {
+        const badge = document.createElement("span");
+        badge.className = "badge-flag";
+        badge.textContent = "LONCAT";
+        td.appendChild(badge);
+      }
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+}
+function renderDiagnostics(items, summary) {
+  $("diagnosticSummary").textContent = summary;
+  const body = $("diagnosticBody");
+  body.replaceChildren();
+  if (!items.length) {
+    const tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = 5; td.textContent = "Tidak ada nilai ditemukan pada kolom B, D, dan G.";
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  const frag = document.createDocumentFragment();
+  items.slice(0, 100).forEach(item => {
+    const tr = document.createElement("tr");
+    tr.className = item.valid ? "good" : "bad";
+    [item.row, item.b, item.d, item.g, item.result].forEach(v => {
+      const td = document.createElement("td"); td.textContent = String(v); td.style.padding = "9px"; td.style.borderBottom = "1px solid #e5e9e2"; tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+}
+async function processFile(file) {
+  if (!file) return;
+  const token = ++tokenCounter;
+  outputRows = []; outputMeta = []; copyBtn.disabled = true;
+  $("gapAlert").style.display = "none";
+  $("validCount").textContent = "0"; $("skippedCount").textContent = "0"; $("totalPrice").textContent = "Rp0";
+  $("fileInfo").textContent = "File: " + file.name;
+  status("Membaca file Excel...");
+  notify("File sedang dibaca dan divalidasi.", "info", "Memproses Excel");
+  try {
+    if (!/\.(xls|xlsx)$/i.test(file.name)) throw new Error("Pilih file berekstensi .xls atau .xlsx.");
+    if (typeof XLSX === "undefined") throw new Error("Pustaka xlsx.full.min.js tidak ditemukan. Simpan di folder yang sama dengan index.html.");
+    const buffer = await file.arrayBuffer();
+    if (token !== tokenCounter) return;
+    const workbook = XLSX.read(buffer, {type:"array", cellNF:true, nodim:true});
+    if (!workbook.SheetNames.length) throw new Error("Workbook tidak memiliki worksheet.");
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) throw new Error("Worksheet pertama tidak dapat dibaca.");
+    let range;
+    try {
+      range = sheet["!ref"] ? XLSX.utils.decode_range(sheet["!ref"]) : null;
+    } catch { range = null; }
+    if (!range) {
+      renderDiagnostics([], "Worksheet tidak memiliki rentang sel yang bisa dibaca. Coba simpan ulang file melalui Excel.");
+      throw new Error("Rentang worksheet kosong atau tidak valid.");
+    }
+
+    const records = [], diagnostics = [];
+    let skipped = 0, total = 0, nonEmpty = 0, countB = 0, countD = 0, countG = 0;
+
+    let reportDate = null;
+    for (let r = range.e.r; r >= range.s.r; r--) {
+      const cell = sheet["B" + (r + 1)];
+      const candidate = parseReportDate(cell);
+      if (candidate) {
+        reportDate = candidate;
+        break;
+      }
+    }
+
+    for (let r = range.s.r; r <= range.e.r; r++) {
+      const row = r + 1;
+      const b = cellValue(sheet, "B", row), d = cellValue(sheet, "D", row), g = cellValue(sheet, "G", row);
+      const rowDate = parseReportDate(sheet["B" + row]);
+
+      if (rowDate && clean(d) === "" && clean(g) === "") {
+        diagnostics.push({row,b:clean(b),d:clean(d),g:clean(g),result:"↳ Tanggal laporan",valid:true});
+        continue;
+      }
+      if ([b,d,g].every(v => clean(v) === "")) continue;
+      nonEmpty++;
+
+      const tl = parseMV(b), person = parsePerson(d), price = parsePrice(g);
+      if (tl && !tl.isHardAnomaly) countB++;
+      if (person && !person.isAnomaly) countD++;
+      if (price !== null) countG++;
+
+      const header = /^(RERE|MV|KODE\s*MV)$/i.test(clean(b)) &&
+                     /^(INGFO|NAMA|NAMA\s*ORANG)$/i.test(clean(d)) &&
+                     /^(NILAI|HARGA|PRICE)$/i.test(clean(g));
+      if (header) {
+        diagnostics.push({row,b:clean(b),d:clean(d),g:clean(g),result:"↳ Header, dilewati",valid:true});
+        continue;
+      }
+
+      if (!tl || price === null) {
+        const reasons = [];
+        if (!tl) reasons.push("✕ B: kosong");
+        if (price === null) reasons.push("✕ G: harga bukan angka yang dikenali");
+        diagnostics.push({row,b:clean(b),d:clean(d),g:clean(g),result:reasons.join(" · "),valid:false});
+        skipped++;
+        continue;
+      }
+
+      const diagNotes = [];
+      if (tl.isHardAnomaly) diagNotes.push("⚠ B: kode non-MV / anomali (taruh di bawah)");
+      if (person.isAnomaly) diagNotes.push(`△ D: ${person.reason} → dikosongkan`);
+      diagnostics.push({
+        row, b:clean(b), d:clean(d), g:clean(g),
+        result: diagNotes.length ? diagNotes.join(" · ") : "✓ VALID",
+        valid: true
+      });
+
+      records.push({
+        name: person.name,
+        reference: person.reference,
+        isAnomalyPerson: person.isAnomaly,
+        tl: tl.code,
+        sortNum: tl.sortNum,
+        isPlainNumber: tl.isPlainNumber,
+        isHardAnomaly: tl.isHardAnomaly,
+        isAnomalyMV: tl.isHardAnomaly,
+        price,
+        sourceRow: r,
+        isGap: false,
+        isPlaceholder: false
+      });
+      total += price;
+    }
+    if (token !== tokenCounter) return;
+
+    // 1. Urutkan dulu seluruh kandidat MV numerik dari terkecil ke terbesar.
+    const hardAnomalies = records.filter(x => x.isHardAnomaly || x.sortNum === null);
+    const orderedCandidates = records
+      .filter(x => !x.isHardAnomaly && x.sortNum !== null)
+      .sort((a, b) => {
+        if (a.sortNum < b.sortNum) return -1;
+        if (a.sortNum > b.sortNum) return 1;
+        return a.sourceRow - b.sourceRow;
+      });
+
+    // 2. Cek outlier angka murni di urutan yang sudah tersortir.
+    const absBigInt = v => (v < 0n ? -v : v);
+    const outlierPlain = new Set();
+
+    for (let i = 0; i < orderedCandidates.length; i++) {
+      const cur = orderedCandidates[i];
+      if (!cur.isPlainNumber) continue;
+
+      const prev = i > 0 ? orderedCandidates[i - 1].sortNum : null;
+      const next = i < orderedCandidates.length - 1 ? orderedCandidates[i + 1].sortNum : null;
+
+      const distPrev = prev !== null ? absBigInt(cur.sortNum - prev) : null;
+      const distNext = next !== null ? absBigInt(next - cur.sortNum) : null;
+
+      const nearestDist =
+        distPrev !== null && distNext !== null
+          ? (distPrev < distNext ? distPrev : distNext)
+          : (distPrev ?? distNext);
+
+      if (nearestDist !== null && nearestDist > MAX_MV_DISTANCE) {
+        outlierPlain.add(cur);
+        cur.isAnomalyMV = true;
+      }
+    }
+
+    const normalRecords = orderedCandidates.filter(x => !outlierPlain.has(x));
+    const anomalyRecords = [
+      ...orderedCandidates.filter(x => outlierPlain.has(x)),
+      ...hardAnomalies
+    ];
+
+    // 3. Baru deteksi loncatan pada hasil yang sudah terurut & sisipkan placeholder.
+    const gaps = [];
+    const expandedNormal = [];
+    let placeholderCount = 0;
+
+    for (let i = 0; i < normalRecords.length; i++) {
+      const cur = normalRecords[i];
+      if (i > 0) {
+        const prev = normalRecords[i - 1].sortNum;
+        const diff = cur.sortNum - prev;
+        if (diff > 1n) {
+          cur.isGap = true;
+          gaps.push(`${normalRecords[i - 1].tl} → ${cur.tl} (selisih ${diff.toString()})`);
+
+          const missingCount = diff - 1n;
+          const toInsert = missingCount > MAX_PLACEHOLDER_SPAN ? MAX_PLACEHOLDER_SPAN : missingCount;
+          for (let step = 1n; step <= toInsert; step++) {
+            const missingNum = prev + step;
+            const missingCode = toSixDigits(missingNum.toString());
+            expandedNormal.push({
+              name: "",
+              reference: "",
+              isAnomalyPerson: false,
+              tl: missingCode,
+              sortNum: missingNum,
+              isAnomalyMV: false,
+              price: null,
+              sourceRow: -1,
+              isGap: false,
+              isPlaceholder: true
+            });
+            placeholderCount++;
+          }
+        }
+      }
+      expandedNormal.push(cur);
+    }
+
+    const sortedRecords = [...expandedNormal, ...anomalyRecords];
+
+    outputRows = sortedRecords.map(x => [
+      reportDate || "",
+      x.name,
+      x.tl,
+      x.isPlaceholder ? "" : rawNumber(x.price),
+      x.reference,
+      "Refund DP Key"
+    ]);
+    outputMeta = sortedRecords.map(x => ({
+      isAnomalyMV: x.isAnomalyMV,
+      isAnomalyPerson: x.isAnomalyPerson,
+      isGap: x.isGap,
+      isPlaceholder: x.isPlaceholder
+    }));
+
+    render(outputRows, outputMeta);
+    $("validCount").textContent = normalRecords.length.toLocaleString("id-ID");
+    $("skippedCount").textContent = skipped.toLocaleString("id-ID");
+    $("totalPrice").textContent = formatRupiahEYD(total);
+    copyBtn.disabled = outputRows.length === 0;
+
+    if (gaps.length) {
+      const gapEl = $("gapAlert");
+      gapEl.innerHTML = `<b>⚠ Terdeteksi loncatan nomor MV (${gaps.length}):</b> ${gaps.slice(0, 8).join(", ")}${gaps.length > 8 ? ", ..." : ""} · <b>${placeholderCount} placeholder</b> disisipkan.`;
+      gapEl.style.display = "block";
+      notify(`Terdeteksi ${gaps.length} loncatan MV (${placeholderCount} placeholder).`, "warning", "Nomor MV tidak urut");
+    }
+
+    if (sortedRecords.length && !reportDate) {
+      notify("Tanggal laporan tidak ditemukan di kolom B.", "warning", "Tanggal kosong");
+    }
+
+    renderDiagnostics(diagnostics,
+      `Worksheet: ${sheetName} · Rentang: ${sheet["!ref"] || "tidak tersedia"} · Baris berisi data: ${nonEmpty} · B cocok: ${countB} · D cocok: ${countD} · G cocok: ${countG}. Menampilkan maksimal 100 baris.`
+    );
+    if (sortedRecords.length) {
+      status(
+        `Selesai: ${normalRecords.length} baris valid, ${placeholderCount} placeholder loncatan, ${anomalyRecords.length} kode non-MV/outlier di bawah, ${skipped} baris dilewati. Tanggal laporan: ${reportDate || "tidak ditemukan"}.`,
+        reportDate ? "success" : "error"
+      );
+    } else {
+      const message = `Tidak ada baris valid. Periksa diagnosis kolom B, D, G. Rentang terbaca: ${sheet["!ref"] || "kosong"}.`;
+      status(message, "error");
+      notify(message, "warning", "Tidak ada data valid");
+    }
+  } catch (err) {
+    if (token !== tokenCounter) return;
+    outputRows = []; outputMeta = []; copyBtn.disabled = true; render([]);
+    status("Gagal memproses file: " + err.message, "error");
+    notify(err.message, "error", "Gagal memproses file");
+  }
+}
+fileInput.addEventListener("change", e => {
+  processFile(e.target.files[0]);
+  e.target.value = "";
+});
+dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+dropzone.addEventListener("drop", e => {
+  e.preventDefault(); dropzone.classList.remove("dragover");
+  const file = e.dataTransfer.files[0]; if (file) processFile(file);
+});
+copyBtn.addEventListener("click", async () => {
+  if (!outputRows.length) return;
+  const text = outputRows.map(row => row.map(v => String(v).replace(/[\t\r\n]+/g," ")).join("\t")).join("\r\n");
+  try {
+    if (!navigator.clipboard || !window.isSecureContext) throw new Error("Clipboard API tidak tersedia");
+    await navigator.clipboard.writeText(text);
+    status(`${outputRows.length} baris disalin. Pilih sel tujuan di Excel lalu tekan Ctrl+V.`, "success");
+    notify(`${outputRows.length} baris berhasil disalin. Tempel dengan Ctrl+V di Excel. Periksa format tanggal pada sel tujuan.`, "success", "Berhasil menyalin");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly",""); ta.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,ta.value.length);
+    let copied = false; try { copied = document.execCommand("copy"); } catch {}
+    ta.remove();
+    if (copied) { status(`${outputRows.length} baris disalin. Tekan Ctrl+V di Excel.`, "success"); notify(`${outputRows.length} baris berhasil disalin. Periksa format tanggal pada sel tujuan Excel.`, "success", "Berhasil menyalin"); }
+    else {
+      const blob = new Blob(["\uFEFF",text],{type:"text/tab-separated-values;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href=url; a.download="hasil-ekstraksi.tsv";
+      a.textContent="Unduh hasil-ekstraksi.tsv";
+      $("status").replaceChildren(document.createTextNode("Browser membatasi clipboard. "),a);
+      $("status").className="status error";
+      notify("Clipboard dibatasi browser. Unduh file TSV dari tautan yang muncul sebagai alternatif.", "error", "Tidak bisa menyalin otomatis");
+      a.addEventListener("click",()=>setTimeout(()=>URL.revokeObjectURL(url),1000),{once:true});
+    }
+  }
+});
+</script>
+
+
+</body></html>

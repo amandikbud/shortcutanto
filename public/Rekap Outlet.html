@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b3b">
+<meta name="description" content="Pemroses data DCR offline dengan output per outlet dan penanda nomor terlewat.">
+<title>Rekap Outlet Otomatis</title>
+<style>
+/* Offline mode: use locally installed system fonts; no Google Fonts request. */
+:root{color-scheme:light;--ink:#172c3a;--ink-soft:#344c5a;--muted:#617582;--muted-2:#788b96;--line:#dce5e9;--line-strong:#c8d6dc;--paper:#fff;--canvas:#f3f6f7;--navy:#142b3b;--navy-2:#1e4052;--teal:#147d78;--teal-dark:#0c625e;--teal-soft:#e8f4f2;--gold:#c8a66b;--success:#176b4a;--success-bg:#eaf6ef;--danger:#a92d2d;--danger-bg:#fff0ee;--shadow:0 12px 34px rgba(22,49,63,.055)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--canvas);color:var(--ink);font-family:'DM Sans','Segoe UI',Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit}button:focus-visible,a:focus-visible,label:focus-visible,.table-wrap:focus-visible{outline:3px solid #4eaaa4;outline-offset:3px}.skip-link{position:absolute;top:-80px;left:16px;z-index:20;padding:10px 14px;background:#fff;color:var(--ink);border-radius:8px}.skip-link:focus{top:12px}.topbar{background:var(--navy);color:#fff;border-bottom:1px solid #ffffff16}.topbar-inner{width:min(1180px,calc(100% - 48px));min-height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:13px;color:inherit;text-decoration:none}.brand-mark{width:38px;height:38px;border:1px solid #8db5b8;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:9px 8px}.brand-mark span{width:4px;border-radius:3px 3px 1px 1px;background:#8fd1c8}.brand-mark span:nth-child(1){height:9px}.brand-mark span:nth-child(2){height:16px}.brand-mark span:nth-child(3){height:12px}.brand-copy{display:flex;flex-direction:column;line-height:1.25}.brand-copy strong{font-family:Manrope,sans-serif;font-size:17px;letter-spacing:.7px}.brand-copy strong span{color:#94c9c3;font-weight:600}.brand-copy small{margin-top:4px;color:#b2c4cc;font-size:11px;letter-spacing:1.3px}.topbar-meta{display:flex;align-items:center;gap:10px;color:#c4d3d9;font-size:12px;font-weight:700;letter-spacing:1px}.status-dot{width:7px;height:7px;border-radius:50%;background:#7ed0a9;box-shadow:0 0 0 4px #7ed0a91b}.meta-divider{height:16px;width:1px;background:#ffffff32;margin:0 4px}.app{width:min(1080px,calc(100% - 48px));margin:0 auto;padding:52px 0 36px}.intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.75fr);gap:54px;align-items:center;margin-bottom:38px}.intro-copy{padding:6px 0}.eyebrow,.section-kicker{display:flex;align-items:center;gap:10px;margin:0 0 17px;color:var(--teal);font-size:13px;font-weight:800;letter-spacing:1.5px}.eyebrow-line{display:inline-block;width:28px;height:2px;background:var(--gold)}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:Manrope,'Segoe UI',sans-serif}h1{margin:0;color:var(--navy);font-size:clamp(40px,5.1vw,58px);line-height:1.08;letter-spacing:-2.1px;font-weight:800}h1 span{color:var(--teal)}.subtitle{max-width:620px;margin:20px 0 22px;color:var(--muted);font-size:19px;line-height:1.65}.intro-points{display:flex;flex-wrap:wrap;gap:11px 20px;color:var(--ink-soft);font-size:15px;font-weight:600}.intro-points>span{display:flex;align-items:center;gap:7px}.check-icon{display:grid;place-items:center;width:20px;height:20px;background:var(--teal-soft);color:var(--teal);border-radius:50%;font-size:13px}.intro-aside{position:relative;overflow:hidden;padding:23px 24px 18px;background:var(--navy);color:#fff;border-radius:15px;box-shadow:0 15px 30px #142b3b16}.intro-aside:after{content:'';position:absolute;right:-64px;top:-74px;width:190px;height:190px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 24px #ffffff05,0 0 0 48px #ffffff03;pointer-events:none}.aside-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #ffffff20;color:#aac2ca;font-size:11px;font-weight:800;letter-spacing:1.5px}.aside-index{color:#d4bd8c}.workflow-line{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #ffffff14}.workflow-number{display:grid;place-items:center;width:35px;height:35px;border:1px solid #55727e;border-radius:9px;color:#a9d9d2;font-size:13px;font-weight:800;flex-shrink:0}.workflow-line div{display:flex;flex-direction:column}.workflow-line strong{font-size:16px;font-weight:700}.workflow-line small{margin-top:1px;color:#b3c6cd;font-size:14px}.aside-foot{display:flex;align-items:center;gap:8px;margin-top:17px;color:#c0d0d5;font-size:13px}.lock-symbol{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#ffffff12;color:#9cd6c9;font-weight:800}.panel{margin-bottom:22px;padding:29px 31px;background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}.heading-main{min-width:0}.section-kicker{margin-bottom:7px;font-size:12px;letter-spacing:1.35px}.panel h2{margin:0;color:var(--navy);font-size:clamp(25px,3vw,31px);line-height:1.25;letter-spacing:-.7px}.panel-description{margin:8px 0 0;color:var(--muted);font-size:16px}.heading-icon{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:1px solid var(--line);border-radius:11px;color:var(--teal);font-size:25px}.guide-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 26px;counter-reset:guide}.guide-list li{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-top:1px solid #e9eef0;color:var(--ink-soft);font-size:16px;line-height:1.6}.guide-list strong{color:var(--ink);font-weight:700}.guide-num{display:grid;place-items:center;flex-shrink:0;width:29px;height:29px;border-radius:8px;background:#f0f5f5;color:var(--teal);font-size:12px;font-weight:800}.step-badge{flex-shrink:0;padding:7px 11px;background:var(--teal-soft);border:1px solid #d5eae7;border-radius:8px;color:var(--teal);font-size:14px;font-weight:800;letter-spacing:.5px}.step-badge span{color:#6a9b97;font-weight:600}.drop-zone{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:26px 18px;border:1.5px dashed #a9c5c7;border-radius:13px;background:#f8fbfb;cursor:pointer;color:var(--muted);transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}.drop-zone:hover,.drop-zone.dragging,.drop-zone:focus-visible{border-color:var(--teal);background:#f0f8f7;box-shadow:inset 0 0 0 1px #147d7815}.upload-icon{display:grid;place-items:center;width:50px;height:50px;margin-bottom:6px;border:1px solid #cde4e0;border-radius:13px;background:#eaf5f3;color:var(--teal)}.upload-icon svg{width:25px;height:25px}.drop-zone strong{color:var(--navy);font-size:19px;font-weight:700}.drop-subtext{font-size:16px}.browse-text{color:var(--teal);font-weight:800;text-decoration:underline;text-underline-offset:3px}.file-types{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:11px;color:var(--muted-2);font-size:14px}.file-badge{padding:3px 6px;border-radius:4px;background:#e3edee;color:#45656c;font-size:11px;font-weight:800;letter-spacing:.5px}#fileInput{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.selected-file{margin-top:13px;padding:12px 14px;border:1px solid #d6e7e1;border-radius:9px;background:#f4faf7;color:var(--ink-soft);font-size:15px;overflow-wrap:anywhere}.upload-actions{display:flex;align-items:center;gap:15px;margin-top:17px}.button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:12px 18px;border:1px solid transparent;border-radius:9px;font-size:16px;font-weight:700;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}.button:active:not(:disabled){transform:translateY(1px)}.button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}.primary{background:var(--teal);color:#fff;box-shadow:0 4px 10px #147d781b}.primary:hover:not(:disabled){background:var(--teal-dark);box-shadow:0 7px 15px #147d7828;transform:translateY(-1px)}.primary:focus-visible{outline-color:#56a9a1}.secondary{background:#fff;color:var(--navy);border-color:var(--line-strong)}.secondary:hover:not(:disabled){background:#f4f8f8;border-color:#9eb6bb}.action-note{color:var(--muted);font-size:14px}.status{display:flex;align-items:flex-start;gap:10px;margin-top:17px;padding:12px 14px;border:1px solid #e3e9ec;border-radius:9px;background:#f7f9fa;color:#526873;font-size:15px;line-height:1.5}.status-indicator{width:8px;height:8px;margin-top:7px;flex-shrink:0;border-radius:50%;background:#8a9da6}.status.success{border-color:#cde8d8;background:var(--success-bg);color:var(--success)}.status.success .status-indicator{background:#24865c}.status.error{border-color:#f0d0cb;background:var(--danger-bg);color:var(--danger)}.status.error .status-indicator{background:#c0443c}.stats{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:13px;margin:0 0 27px}.stat{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:17px 18px;border:1px solid var(--line);border-radius:11px;background:#f9fbfb}.stat-label{color:var(--muted);font-size:12px;font-weight:800;letter-spacing:1px}.stat strong{margin-top:5px;color:var(--navy);font-family:Manrope,sans-serif;font-size:31px;line-height:1.3;letter-spacing:-.8px}.stat-foot{margin-top:4px;color:var(--muted-2);font-size:14px}.stat-note strong{font-size:23px;letter-spacing:-.4px}.stat-note strong i{color:var(--teal);font-style:normal}.table-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:13px}.table-heading h3{margin:0;color:var(--navy);font-size:21px;letter-spacing:-.4px}.table-heading p{margin:3px 0 0;color:var(--muted);font-size:15px}.preview-label{padding:5px 8px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px}.table-wrap{max-height:400px;overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px}th,td{text-align:left;padding:12px 15px;border-bottom:1px solid #e8edef;white-space:nowrap}th{position:sticky;top:0;z-index:1;background:#edf3f4;color:#526974;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}td{color:#2b424f;font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:#fbfcfc}tbody tr:hover{background:#f0f7f6}td:last-child{text-align:right;font-weight:600;color:var(--navy)}tbody tr:last-child td{border-bottom:0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.actions .primary{min-width:230px}.hint{display:flex;align-items:flex-start;gap:10px;margin:18px 0;padding:12px 14px;border-left:3px solid var(--gold);background:#faf8f2;color:#5f665e;font-size:14px;line-height:1.6}.hint-icon{display:grid;place-items:center;flex-shrink:0;width:19px;height:19px;border-radius:50%;background:#f0e6d2;color:#795f34;font-size:12px;font-weight:800}.output-label{display:block;margin:18px 0 8px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.8px}.output-text{display:block;width:100%;min-height:120px;resize:vertical;border:1px solid var(--line-strong);border-radius:9px;padding:13px 14px;background:#f9fbfb;color:#304b57;font:14px/1.6 Consolas,'Courier New',monospace}.footer{display:grid;grid-template-columns:minmax(230px,.75fr) 1.25fr;gap:30px;padding:25px 4px 0;border-top:1px solid var(--line-strong)}.footer-brand{display:flex;align-items:flex-start;gap:11px}.footer-mark{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:9px;background:var(--navy);color:#b4dcd5;font-family:Manrope,sans-serif;font-size:12px;font-weight:800}.footer-brand>span:last-child{display:flex;flex-direction:column}.footer-brand strong{color:var(--navy);font-size:15px}.footer-brand small{margin-top:4px;color:var(--muted-2);font-size:10px;font-weight:700;letter-spacing:1px}.footer-note p{margin:0 0 8px;color:var(--muted);font-size:14px;line-height:1.6}.footer-note strong{color:var(--ink-soft)}.footer-note .small{font-size:13px;color:var(--muted-2)}[hidden]{display:none!important}
+@media(max-width:800px){.topbar-inner{width:calc(100% - 36px);min-height:68px}.topbar-meta{font-size:10px;letter-spacing:.6px}.app{width:calc(100% - 36px);padding-top:38px}.intro{grid-template-columns:1fr;gap:25px}.intro-aside{max-width:none}.intro-copy{padding:0}.intro-points{gap:10px 15px}.guide-list{grid-template-columns:1fr}.guide-list li{padding:12px 0}.panel{padding:24px}.footer{grid-template-columns:1fr;gap:17px}.stats{grid-template-columns:1fr 1fr}.stat-note{grid-column:1/-1}}
+@media(max-width:520px){body{font-size:16px}.topbar-inner{width:calc(100% - 28px);min-height:64px}.brand-mark{width:34px;height:34px}.brand-copy strong{font-size:15px}.brand-copy small{font-size:9px;letter-spacing:.9px}.topbar-meta{display:none}.app{width:calc(100% - 28px);padding-top:30px}.intro{gap:21px;margin-bottom:25px}.eyebrow{font-size:11px;letter-spacing:1px;margin-bottom:13px}h1{font-size:clamp(37px,10.5vw,48px);letter-spacing:-1.5px}.subtitle{font-size:17px;margin:15px 0 17px}.intro-points{display:grid;grid-template-columns:1fr;gap:8px;font-size:15px}.intro-aside{padding:19px 18px 16px;border-radius:12px}.panel{padding:20px 17px;margin-bottom:16px;border-radius:12px}.panel-heading{gap:10px;margin-bottom:17px}.panel h2{font-size:25px}.panel-description{font-size:15px}.heading-icon{width:37px;height:37px}.section-kicker{font-size:11px}.guide-list li{font-size:15px}.drop-zone{min-height:205px;padding:23px 12px}.drop-zone strong{font-size:18px}.drop-subtext{font-size:15px}.file-types{flex-wrap:wrap;font-size:12px}.upload-actions{align-items:stretch;flex-direction:column;gap:9px}.upload-actions .button{width:100%}.action-note{text-align:center}.status{font-size:14px}.stats{gap:8px}.stat{padding:13px 12px}.stat strong{font-size:27px}.stat-label{font-size:10px;letter-spacing:.6px}.stat-foot{font-size:12px}.stat-note strong{font-size:21px}.table-heading{align-items:flex-start}.table-heading h3{font-size:19px}.table-heading p{font-size:14px}.table-wrap{max-height:340px}th,td{padding:11px 12px;font-size:13px}.actions{flex-direction:column}.actions .button{width:100%}.actions .primary{min-width:0}.hint{font-size:13px}.output-text{font-size:12px}.footer{padding-top:20px}.footer-note p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* =========================================================
+   ART DIRECTION UPDATE — EDITORIAL OPERATIONS / MAXIMALIST
+   ========================================================= */
+:root{
+  --ink:#172b35;--ink-soft:#344c56;--muted:#5e747c;--muted-2:#71858b;
+  --line:#d6e0df;--line-strong:#b8cbc8;--paper:#fffdf8;--canvas:#e9efeb;
+  --navy:#102b34;--navy-2:#1c4248;--teal:#126d66;--teal-dark:#0a514c;
+  --teal-soft:#e1efea;--gold:#e4a83d;--shadow:0 18px 42px rgba(16,43,52,.09)
+}
+body{background-color:var(--canvas);background-image:linear-gradient(#183c4210 1px,transparent 1px),linear-gradient(90deg,#183c4209 1px,transparent 1px);background-size:32px 32px}
+.topbar{position:relative;background:var(--navy);border-bottom:4px solid var(--gold);isolation:isolate}
+.topbar:after{content:"";position:absolute;z-index:-1;right:0;top:0;width:31%;height:100%;background:repeating-linear-gradient(135deg,transparent 0 12px,#ffffff08 12px 14px)}
+.topbar-inner{width:min(1320px,calc(100% - 64px));min-height:82px}
+.brand-mark{width:44px;height:44px;border-radius:5px;border:1px solid #d5b875;position:relative}
+.brand-mark:after{content:"";position:absolute;right:-6px;top:-6px;width:11px;height:11px;background:var(--gold);border:2px solid var(--navy)}
+.brand-mark span{background:#e8bb64}
+.brand-copy strong{font-size:18px;letter-spacing:1px}.brand-copy small{font-size:11px;letter-spacing:1.65px}
+.topbar-meta{font-size:12px;letter-spacing:1.25px}
+.app{width:min(1200px,calc(100% - 64px));padding:60px 0 44px}
+.intro{position:relative;grid-template-columns:minmax(0,1.45fr) minmax(310px,.75fr);gap:48px;align-items:stretch;margin-bottom:34px;padding:38px 0 40px;border-bottom:1px solid #a9bcb6}
+.intro:before{content:"DAILY / RECEIVING / RECORD";position:absolute;right:0;top:0;color:#6d827f;font-size:11px;font-weight:800;letter-spacing:2.2px;writing-mode:vertical-rl;transform:rotate(180deg);opacity:.8}
+.intro-copy{padding:4px 30px 8px 0;position:relative}
+.intro-copy:before{content:"01";position:absolute;right:8px;bottom:-34px;color:#d2ddd6;font-family:Manrope,sans-serif;font-size:clamp(90px,15vw,190px);font-weight:800;line-height:.8;letter-spacing:-.12em;z-index:-1;pointer-events:none}
+.eyebrow,.section-kicker{color:#9b6412;letter-spacing:1.8px;font-size:13px}
+.eyebrow-line{width:42px;height:4px;background:var(--gold)}
+h1{font-size:clamp(52px,6.1vw,82px);line-height:.99;letter-spacing:-4.3px;font-weight:800;max-width:800px}
+h1 span{display:inline-block;color:var(--teal);position:relative}
+h1 span:after{content:"";display:block;width:72%;height:7px;margin-top:9px;background:var(--gold);transform:skewX(-22deg)}
+.subtitle{max-width:590px;margin:25px 0 26px;color:#526970;font-size:19px;line-height:1.65}
+.intro-points{gap:12px 22px;font-size:15px}
+.check-icon{width:22px;height:22px;border-radius:4px;background:#d6e9df;color:#15594e;font-weight:900}
+.intro-aside{align-self:center;border-radius:4px;padding:27px 26px 20px;background:var(--navy);box-shadow:9px 9px 0 var(--gold),0 18px 38px #102b341e}
+.intro-aside:before{content:"PROCESS / 03";position:absolute;top:0;right:0;padding:8px 12px;background:var(--gold);color:#142f36;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.intro-aside:after{right:-54px;top:auto;bottom:-75px;width:190px;height:190px;border:1px solid #d7b86a50;border-radius:0;transform:rotate(45deg);box-shadow:0 0 0 18px #ffffff05,0 0 0 36px #ffffff04}
+.aside-top{padding-top:13px;border-bottom-color:#ffffff2b}
+.aside-index{color:#f1c66d}
+.workflow-line{padding:17px 0}
+.workflow-number{border-radius:3px;border-color:#d3ad5b;color:#f3c76d;width:38px;height:38px}
+.workflow-line strong{font-size:17px}.workflow-line small{font-size:14px}
+.aside-foot{border-top:1px solid #ffffff20;padding-top:14px;line-height:1.5}
+.panel{position:relative;margin-bottom:25px;padding:32px 34px;background:var(--paper);border:1px solid #d3dfda;border-radius:4px;box-shadow:var(--shadow)}
+.panel:before{content:"";position:absolute;top:-1px;left:-1px;width:56px;height:5px;background:var(--gold)}
+.panel-heading{margin-bottom:25px}
+.section-kicker{margin-bottom:8px;font-size:12px}
+.panel h2{font-size:clamp(29px,3.3vw,39px);letter-spacing:-1.2px;line-height:1.12}
+.panel-description{font-size:16px;max-width:650px}
+.heading-icon{border-radius:3px;border-color:#c4d4cd;background:#eff4ef;color:var(--navy);font-size:27px}
+.guide-list{grid-template-columns:1fr 1fr;column-gap:38px}
+.guide-list li{padding:17px 0;border-top:1px solid #dfe7e1;font-size:16px}
+.guide-list li:nth-child(odd){padding-right:15px}
+.guide-num{width:34px;height:34px;border-radius:3px;background:var(--navy);color:#f0c366;font-size:12px}
+.step-badge{border-radius:3px;background:#f7e9c9;border:1px solid #e9cf8f;color:#71480c;padding:8px 12px}
+.step-badge span{color:#9a7a3e}
+.drop-zone{min-height:236px;border:2px dashed #9bb9af;border-radius:4px;background:linear-gradient(135deg,#f8faf4 0%,#edf4ee 100%);position:relative;overflow:hidden}
+.drop-zone:before{content:"XLSX / INPUT";position:absolute;left:15px;top:13px;color:#8b9e96;font-size:10px;font-weight:900;letter-spacing:1.6px}
+.drop-zone:after{content:"";position:absolute;right:-30px;bottom:-46px;width:135px;height:135px;border:1px solid #b9cfc4;transform:rotate(45deg);pointer-events:none}
+.drop-zone:hover,.drop-zone.dragging,.drop-zone:focus-visible{border-color:var(--teal);background:#e9f3ed;box-shadow:inset 0 0 0 3px #126d6610}
+.upload-icon{border-radius:4px;background:var(--navy);border:0;color:#f2c46a;width:58px;height:58px}
+.upload-icon svg{width:28px;height:28px}
+.drop-zone strong{font-size:21px;letter-spacing:-.35px}
+.browse-text{color:var(--teal-dark)}
+.file-badge{border-radius:3px;background:var(--gold);color:#263c3c;padding:4px 7px}
+.selected-file{border-radius:3px;background:#edf6ef;border-color:#bdd7c8}
+.button{min-height:52px;border-radius:4px;padding:13px 20px;font-size:16px;letter-spacing:.05px}
+.primary{background:var(--teal);box-shadow:4px 4px 0 #d7a743}
+.primary:hover:not(:disabled){background:var(--teal-dark);box-shadow:5px 6px 0 #d7a743;transform:translate(-1px,-1px)}
+.secondary{background:transparent;border:1px solid #a9bdb5}
+.secondary:hover:not(:disabled){background:#edf3ee;border-color:var(--teal)}
+.status{border-radius:3px;background:#f1f4ef;border-color:#dce5dd;font-size:15px}
+.stats{gap:0;margin-bottom:30px;border:1px solid #cfdcd4;background:#f8f8f0}
+.stat{padding:19px 20px;border:0;border-right:1px solid #d6e0d7;border-radius:0;background:transparent}
+.stat:last-child{border-right:0}
+.stat-label{font-size:11px;letter-spacing:1.25px}
+.stat strong{font-size:34px;letter-spacing:-1.1px}
+.stat-note strong{font-size:25px}
+.table-heading{padding-bottom:14px;border-bottom:2px solid var(--navy)}
+.table-heading h3{font-size:24px;letter-spacing:-.7px}
+.preview-label{border-radius:3px;background:var(--navy);border-color:var(--navy);color:#f5d17d;font-weight:800;letter-spacing:1px}
+.table-wrap{border:1px solid #cbd9d2;border-radius:3px;background:#fff;box-shadow:inset 0 1px 0 #fff}
+thead th{background:var(--navy);color:#f5f3e9;border-bottom:0;font-size:12px;letter-spacing:1px;padding:14px 15px}
+th,td{padding:13px 15px}
+tbody tr:nth-child(even){background:#f3f6f0}
+tbody tr:hover{background:#e6f1e9}
+.actions{gap:13px;margin-top:19px}
+.hint{padding:13px 15px;background:#f8f0dc;border-left:4px solid var(--gold);color:#66532d;font-size:14px}
+.hint-icon{background:#e6c77f;color:#493711;border-radius:3px}
+.output-label{display:block;margin:22px 0 8px;color:#667c7a;font-size:11px;font-weight:900;letter-spacing:1.4px}
+.output-text{border-radius:3px;background:#f4f6f0;border-color:#cbd8cf;font-size:13px;line-height:1.65}
+.footer{position:relative;display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.4fr);gap:35px;align-items:start;margin-top:38px;padding:30px 0 0;border-top:4px solid var(--navy)}
+.footer:before{content:"END OF WORKFLOW";position:absolute;right:0;top:-13px;padding:3px 9px;background:var(--gold);color:var(--navy);font-size:10px;font-weight:900;letter-spacing:1.2px}
+.footer-brand{gap:13px}
+.footer-mark{border-radius:3px;background:var(--navy);color:#f1c66d;width:44px;height:44px}
+.footer-brand strong{font-size:16px}.footer-brand small{letter-spacing:1.2px}
+.footer-note{padding-left:24px;border-left:1px solid #bacac1}
+.footer-note p{font-size:14px;line-height:1.7}.footer-note .small{font-size:12px;color:#6b807e}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){.intro-copy,.intro-aside,.panel{animation:riseIn .55s both}.intro-aside{animation-delay:.08s}.instructions{animation-delay:.12s}.upload-panel{animation-delay:.18s}.panel:hover{border-color:#b8ccc2}.brand-mark span{transition:height .2s ease}.brand:hover .brand-mark span:nth-child(2){height:21px}.button:focus-visible{outline-offset:4px}}
+@media(max-width:900px){.app{width:min(100% - 36px,760px);padding-top:42px}.intro{grid-template-columns:1fr;gap:28px;padding:24px 0 32px}.intro-copy{padding-right:24px}.intro-copy:before{right:0;bottom:-10px;font-size:130px}.intro-aside{width:100%;box-shadow:6px 6px 0 var(--gold)}.intro:before{writing-mode:initial;transform:none;top:auto;bottom:4px;right:0}.footer{grid-template-columns:1fr;gap:18px}.footer-note{padding-left:0;border-left:0;border-top:1px solid #bacac1;padding-top:17px}}
+@media(max-width:600px){body{background-size:24px 24px}.topbar-inner{width:calc(100% - 28px);min-height:70px}.brand-mark{width:38px;height:38px}.brand-copy strong{font-size:16px}.brand-copy small{font-size:9px;letter-spacing:1px}.app{width:calc(100% - 28px);padding-top:28px}.intro{gap:23px;margin-bottom:22px;padding-top:18px}.intro-copy{padding-right:0}.intro-copy:before{font-size:90px;bottom:-14px;right:4px}h1{font-size:clamp(42px,12vw,59px);letter-spacing:-2.5px;line-height:1.02}h1 span:after{height:5px;margin-top:6px}.subtitle{font-size:17px;line-height:1.6;margin:18px 0}.intro-points{display:grid;grid-template-columns:1fr;gap:9px}.intro-aside{padding:23px 18px 17px}.panel{padding:23px 18px;margin-bottom:17px}.panel h2{font-size:clamp(26px,7.5vw,33px)}.panel-heading{gap:10px}.heading-icon{width:38px;height:38px}.guide-list{grid-template-columns:1fr;gap:0}.guide-list li:nth-child(odd){padding-right:0}.guide-list li{font-size:15px;padding:14px 0}.drop-zone{min-height:220px;padding:26px 12px}.drop-zone strong{font-size:18px}.file-types{font-size:12px;line-height:1.5}.upload-actions{flex-direction:column;align-items:stretch}.upload-actions .button{width:100%}.action-note{text-align:center}.stats{grid-template-columns:1fr 1fr}.stat{padding:14px 12px;border-bottom:1px solid #d6e0d7}.stat:nth-child(2){border-right:0}.stat:last-child{grid-column:1/-1;border-bottom:0}.stat strong{font-size:28px}.stat-note strong{font-size:23px}.table-heading{align-items:flex-start}.table-heading h3{font-size:20px}.table-wrap{max-height:340px;overflow:auto}th,td{padding:11px 12px;font-size:13px}.actions{flex-direction:column}.actions .button{width:100%}.footer{padding-top:25px}.footer-note p{font-size:13px}}
+
+
+/* Explicit reminder for report settings that should remain unchanged. */
+.guide-note {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid rgba(179, 137, 67, 0.42);
+  border-left: 4px solid var(--gold, #b38943);
+  background: linear-gradient(105deg, rgba(179, 137, 67, 0.12), rgba(179, 137, 67, 0.035));
+}
+.guide-note-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold, #b38943);
+  color: #fffdf7;
+  font-weight: 800;
+  font-size: 16px;
+}
+.guide-note p { margin: 0; line-height: 1.65; color: var(--text, #27312e); }
+.guide-note p strong:first-child { display: inline-block; margin-bottom: 3px; }
+@media (max-width: 600px) { .guide-note { padding: 15px; gap: 10px; } }
+
+
+/* COMPACT LAYOUT — preserve all content and functionality */
+.app{padding-top:34px;padding-bottom:24px}
+.topbar-inner{min-height:68px}
+.intro{gap:32px;padding:22px 0 24px;margin-bottom:20px}
+.intro-copy{padding-top:0;padding-bottom:0}
+h1{font-size:clamp(46px,5.2vw,68px)}
+.subtitle{margin:14px 0 16px;font-size:17px;line-height:1.5}
+.intro-points{gap:8px 16px}
+.intro-aside{padding:20px 22px 15px}
+.aside-top{padding-bottom:10px}
+.workflow-line{padding:10px 0;gap:11px}
+.workflow-number{width:32px;height:32px}
+.workflow-line strong{font-size:15px}
+.workflow-line small{font-size:13px}
+.aside-foot{margin-top:11px;padding-top:10px;font-size:12px}
+.panel{padding:23px 27px;margin-bottom:16px}
+.panel-heading{margin-bottom:15px}
+.panel h2{font-size:clamp(27px,3vw,35px)}
+.panel-description{margin-top:5px;font-size:15px}
+.guide-list{column-gap:24px}
+.guide-list li{padding:10px 0;font-size:15px;line-height:1.45;gap:10px}
+.guide-num{width:29px;height:29px}
+.guide-note{padding:12px 15px!important;margin-top:10px!important}
+.guide-note p{font-size:14px;line-height:1.45}
+.guide-note p strong:first-child{margin-bottom:1px}
+.drop-zone{min-height:178px;padding:20px 16px}
+.upload-icon{width:46px;height:46px;margin-bottom:2px}
+.drop-zone strong{font-size:18px}
+.file-types{margin-top:7px}
+.upload-actions{margin-top:12px}
+.button{min-height:46px;padding:10px 17px}
+.status{margin-top:12px;padding:10px 12px}
+.stats{margin-bottom:20px}
+.stat{padding:14px 17px}
+.stat strong{font-size:29px}
+.table-heading{margin-bottom:10px}
+.table-heading h3{font-size:22px}
+th,td{padding:10px 13px}
+.actions{margin-top:14px}
+.hint{padding:10px 13px}
+.output-label{margin-top:16px}
+.footer{margin-top:24px;padding-top:20px;gap:24px}
+.footer-note p{margin-bottom:8px}
+@media(max-width:900px){
+ .app{padding-top:26px}
+ .intro{gap:20px;padding:16px 0 20px;margin-bottom:16px}
+ .intro-aside{padding:18px 20px 14px}
+ .panel{padding:21px 22px;margin-bottom:14px}
+}
+@media(max-width:600px){
+ .app{padding-top:18px;padding-bottom:18px}
+ .intro{gap:16px;padding:12px 0 18px;margin-bottom:13px}
+ h1{font-size:clamp(39px,10.5vw,52px);letter-spacing:-2px}
+ .subtitle{font-size:16px;margin:12px 0}
+ .intro-points{gap:7px}
+ .intro-aside{padding:17px 15px 13px}
+ .workflow-line{padding:8px 0}
+ .panel{padding:18px 15px;margin-bottom:12px}
+ .panel-heading{margin-bottom:12px}
+ .panel h2{font-size:25px}
+ .guide-list{grid-template-columns:1fr}
+ .guide-list li{padding:9px 0;font-size:15px}
+ .guide-note{padding:11px!important}
+ .drop-zone{min-height:168px;padding:22px 12px}
+ .upload-actions{margin-top:10px}
+ .stats{margin-bottom:16px}
+ .stat{padding:12px 10px}
+ .stat strong{font-size:25px}
+ .table-heading h3{font-size:19px}
+ .footer{margin-top:18px;padding-top:17px}
+}
+
+/* Compact header and footer refinement */
+.topbar-inner{min-height:56px!important;width:min(1320px,calc(100% - 40px));gap:12px}
+.brand{gap:9px}
+.brand-mark{width:31px;height:31px;padding:6px 7px;border-radius:3px}
+.brand-mark span:nth-child(2){height:13px}
+.brand-mark span:nth-child(1){height:7px}
+.brand-mark span:nth-child(3){height:10px}
+.brand-copy strong{font-size:15px;letter-spacing:.1px;line-height:1.2}
+.brand-copy strong span{color:#e8bb64}
+.topbar-meta{font-size:10px;letter-spacing:.7px;gap:8px}
+.topbar-meta .status-dot{width:6px;height:6px}
+.footer{grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:16px;padding:13px 0 0;border-top-width:2px}
+.footer:before{top:-10px;font-size:8px;padding:1px 6px;letter-spacing:.8px}
+.footer-brand{align-items:center;gap:8px;white-space:nowrap}
+.footer-mark{width:29px;height:29px;font-size:10px}
+.footer-brand strong{font-size:12px;line-height:1.25}
+.footer-brand small{display:none}
+.footer-note{padding-left:15px;border-left:1px solid #bacac1}
+.footer-note p{font-size:12px;line-height:1.4;margin-bottom:3px}
+.footer-note .small{font-size:11px;line-height:1.35}
+@media(max-width:900px){.topbar-inner{min-height:52px!important;width:calc(100% - 32px)}.footer{grid-template-columns:1fr;gap:7px}.footer-note{padding:7px 0 0;border-left:0;border-top:1px solid #bacac1}.footer:before{top:-9px}}
+@media(max-width:600px){.topbar-inner{min-height:48px!important;width:calc(100% - 24px)}.brand-mark{width:28px;height:28px}.brand-copy strong{font-size:13px}.topbar-meta{font-size:9px}.footer{margin-top:12px;padding-top:11px;gap:5px}.footer-brand{white-space:normal}.footer-brand strong{font-size:12px}.footer-note p{font-size:11px}.footer-note .small{font-size:10px}}
+
+
+/* Final header/footer simplification requested */
+.topbar-inner{min-height:44px!important;justify-content:flex-start;padding:6px 0}
+.topbar .brand{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px}
+.topbar .brand-mark{width:27px;height:27px;padding:5px 6px;margin:0}
+.topbar .brand-mark span:nth-child(1){height:6px}
+.topbar .brand-mark span:nth-child(2){height:11px}
+.topbar .brand-mark span:nth-child(3){height:8px}
+.topbar:after{width:15%;opacity:.45}
+.footer{display:block;margin-top:16px;padding:10px 0 0;border-top:2px solid var(--navy)}
+.footer:before{content:none!important}
+.footer-processing{margin:0;max-width:100%;font-size:13px;line-height:1.55;color:var(--ink,#243b3b)}
+.footer-processing strong{font-weight:800;color:var(--navy)}
+.footer-processing em{font-style:italic}
+@media(max-width:600px){.topbar-inner{min-height:40px!important;width:calc(100% - 24px)}.topbar .brand-mark{width:25px;height:25px}.footer{margin-top:12px;padding-top:8px}.footer-processing{font-size:12px;line-height:1.5}}
+
+
+/* Compact transient clipboard notification and discreet watermark */
+.toast{position:fixed;top:16px;left:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));padding:13px 17px;border:1px solid #a8c9b8;border-left:4px solid #2d7957;border-radius:5px;background:#f4fbf6;color:#173c2d;box-shadow:0 12px 32px rgba(20,43,59,.18);font-size:14px;font-weight:700;line-height:1.45;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+.toast.is-visible{opacity:1;transform:translateY(0)}
+.toast.error{background:#fff5f3;color:#762c24;border-color:#e7b8b1;border-left-color:#b63d31}
+.footer{position:relative;padding-right:108px!important}
+.watermark{position:absolute;right:0;bottom:0;color:var(--muted,#718078);font-size:11px;font-weight:700;letter-spacing:.4px;opacity:.78;white-space:nowrap}
+.actions{flex-wrap:wrap}
+@media(max-width:600px){.toast{top:10px;left:10px;max-width:calc(100vw - 20px);font-size:13px;padding:11px 13px}.footer{padding-right:0!important;padding-bottom:18px!important}.watermark{bottom:0;font-size:10px}.actions .button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* Header tetap menempel di viewport saat halaman digulir. */
+.topbar{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:1000;box-shadow:0 5px 16px rgba(16,43,52,.16)}
+body{padding-top:44px}
+@media(max-width:600px){body{padding-top:40px}}
+
+
+/* DCR output components: preserve the existing processing behavior while matching the supplied editorial visual style. */
+.outputs{display:grid;gap:16px}.empty-state{padding:25px 18px;border:1px dashed #b8cbc8;border-radius:10px;text-align:center;color:var(--muted);font-size:14px;background:#f8fbf8}.output-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}.output-card-head{padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf4f1;border-bottom:1px solid var(--line)}.output-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}.output-index{display:grid;place-items:center;width:36px;height:36px;border-radius:7px;background:var(--navy);color:#e4a83d;font-size:12px;font-weight:900;flex:none}.output-card h4{margin:0;color:var(--navy);font-size:16px;letter-spacing:-.02em}.output-card-head p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}.output-flags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.mini-alert{font-size:11px;font-weight:800;color:#a92d2d;background:#fff0ee;border:1px solid #f0d0cb;padding:5px 8px;border-radius:5px;white-space:nowrap}.table-scroll{overflow:auto;max-height:420px}.table-scroll table{border-collapse:collapse;width:100%;font:12px/1.5 Consolas,'Courier New',monospace;white-space:nowrap}.table-scroll th{position:sticky;top:0;z-index:1;background:#e5eeed;color:#344c5a;text-align:left;font:800 11px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid #c8d6dc}.table-scroll td{padding:9px 12px;border-bottom:1px solid #e5ece9;color:#203a42}.table-scroll tbody tr:nth-child(even){background:#fafcf9}.table-scroll tbody tr:hover:not(.gap-row){background:#eef7f3}.table-scroll td.blank-cell{min-width:25px;background:#f5f8f5}.table-scroll td.missing-ao{background:#ffe1e3!important;color:#a71926!important;font-weight:900;box-shadow:inset 0 0 0 1px #f1a5ac}.gap-row td{background:#fff0f1!important;color:#bd2633!important;border-bottom:1px dashed #efb2b7!important;padding:9px 12px}.gap-number-cell{font-weight:950;color:#c52131!important}.output-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;border-top:1px solid var(--line);background:#f8faf6}.output-card-actions .secondary-button{background:var(--gold);border-color:var(--gold);color:#172c3a;font-weight:800;font-size:12px;padding:10px 13px;border-radius:7px}.output-card-actions .text-button{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:800;padding:8px 0}.output-card-actions>span{margin-left:auto;font-size:11px;color:var(--muted)}.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 16px;color:var(--muted);font-size:12px}.legend span{display:inline-flex;align-items:center;gap:7px}.legend-red{display:inline-block;width:9px;height:9px;border-radius:2px;background:#d72f3f}.legend-cell{display:inline-block;width:13px;height:10px;border-radius:2px;background:#ffe1e3;border:1px solid #e54855}.status-label{margin-left:auto}.status-label strong{color:var(--ink)}.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-12px);background:var(--navy);color:#fff;padding:12px 17px;border-radius:7px;font-size:13px;box-shadow:0 10px 28px #102b3430;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100% - 28px)}.toast.is-visible{opacity:1;transform:translate(-50%,0)}.toast.error{background:#a92d2d}.toast.normal{background:#102b34}[hidden]{display:none!important}@media(max-width:800px){.output-card-head{align-items:flex-start;flex-direction:column}.output-flags{justify-content:flex-start}}@media(max-width:520px){.output-card-head{padding:14px}.table-scroll table{font-size:11px}.table-scroll th,.table-scroll td{padding:8px 9px}.output-card-actions{align-items:flex-start}.output-card-actions>span{width:100%;margin-left:0}.legend{gap:9px}}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="https://amandikbud.github.io/tugas/Rekap%20Outlet.html#mainContent">Lewati ke konten utama</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="https://amandikbud.github.io/tugas/Rekap%20Outlet.html#top" aria-label="DCR Cleaner — kembali ke atas"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-copy"><strong>REKAP OUTLET OTOMATIS</strong><small>SHORTCUTANTO</small></span></a>
+    
+  </div></header>
+  <main class="app" id="mainContent">
+    <section class="intro" id="top">
+      <div class="intro-copy"><p class="eyebrow"><span class="eyebrow-line"></span>SHORTCUTANTO</p><h1>Rekap Outlet<br><span>Otomatis</span></h1><p class="subtitle">sdasdsa</p><div class="intro-points"><span><span class="check-icon">✓</span> Urutkan nomor otomatis</span><span><span class="check-icon">✓</span> Breakdown nominal</span><span><span class="check-icon">✓</span> File asli tetap aman</span></div></div>
+      <aside class="intro-aside" aria-label="Ringkasan alur"><div class="aside-top"><span class="aside-label">WORKFLOW</span><span class="aside-index">01 — 03</span></div><div class="workflow-line"><span class="workflow-number">01</span><div><strong>Buka Daily Casher Record</strong><small>Pilih Outlet dan Kasir</small></div></div><div class="workflow-line"><span class="workflow-number">02</span><div><strong>Print dan Export ke .csv</strong><small>Tak Antemi Lek Export .xlsx</small></div></div><div class="workflow-line"><span class="workflow-number">03</span><div><strong>Upload Ke Sini</strong><small>Tinggal Copas</small></div></div></aside>
+    </section>
+    <section class="panel upload-panel" aria-labelledby="uploadTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 01</span><h2 id="uploadTitle">Pilih file sumber</h2><p class="panel-description">Semua jenis file dapat dipilih, tetapi hanya file CSV yang akan diproses.</p></div><span class="step-badge">01 <span>/ 02</span></span></div>
+      <label class="drop-zone" id="dropzone" for="fileInput" tabindex="0" role="button" aria-label="Pilih atau seret file CSV ke area ini"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><strong>Tarik dan letakkan file di sini</strong><span class="drop-subtext">atau <span class="browse-text">telusuri file</span> dari perangkat</span><span class="file-types"><span class="file-badge">CSV</span> Hanya CSV yang dapat diproses · lokal</span><input id="fileInput" type="file" accept="*/*"></label>
+      <div class="selected-file" id="fileInfo" hidden=""><span class="file-icon">CSV</span><div class="file-meta"><strong id="fileName"></strong><small id="fileSize"></small></div><button id="removeFile" class="button secondary" type="button" aria-label="Hapus file">Hapus ×</button></div>
+      <div class="upload-actions"><button class="button primary" id="processButton" type="button" disabled=""><span>Proses data</span><span aria-hidden="true">→</span></button><span class="action-note">File sumber tidak diubah</span></div>
+      <div class="status" role="status" aria-live="polite"><span class="status-indicator" aria-hidden="true"></span><span class="status-message" id="statusText">Menunggu file</span></div>
+    </section>
+    <section class="panel results" id="resultsPanel" aria-labelledby="resultTitle"><div class="panel-heading"><div class="heading-main"><span class="section-kicker">LANGKAH 02</span><h2 id="resultTitle">Output Per Outlet</h2><p class="panel-description">Periksa baris bertanda merah sebelum menyalin hasil ke Excel.</p></div><span class="step-badge">02 <span>/ 02</span></span></div>
+      <div class="stats"><div class="stat"><span class="stat-label">BARIS DATA</span><strong id="rowCount">—</strong><span class="stat-foot">Baris Ditemukan</span></div><div class="stat"><span class="stat-label">NOMOR TERLEWAT</span><strong id="gapCount">—</strong><span class="stat-foot">Placeholder Bill Kosong Dibuat</span></div><div class="stat"><span class="stat-label">OUTPUT TERPISAH</span><strong id="groupCount">—</strong><span class="stat-foot">Jumlah Outlet</span></div></div>
+      <div class="legend"><span><i class="legend-red"></i>Nomor Bill Sistem Terlewat</span><span><i class="legend-cell"></i>Document No Kosong</span><span class="status-label">Status: <strong id="statusLegend">lokal</strong></span></div>
+      <div id="outputs" class="outputs"><div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan outlet.</div></div>
+      <p class="hint"><span class="hint-icon" aria-hidden="true">i</span><span>Placeholder nomor yang terlewat ditandai merah. Untuk Miscellaneous, hanya mereka Charge non-kamar. Jika ada nomor Bill Sistem Terlewat, ditulis ROOM CHARGE.</span></p>
+    </section>
+    
+    <footer class="footer"><p class="footer-processing"><strong>@mrhuwaidi</strong></p></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden=""></div>
+  </main>
+  <script>(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $('fileInput'), dropzone = $('dropzone'), processButton = $('processButton');
+  const fileInfo = $('fileInfo'), outputs = $('outputs');
+  let selectedFile = null, processedGroups = [], toastTimer;
+
+  function notify(message, type = 'normal') {
+    const toast = $('toast'); toast.hidden = false; toast.textContent = message; toast.className = `toast is-visible ${type}`;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.classList.remove('is-visible'); toast.hidden = true; }, 3800);
+  }
+  function setStatus(message) { $('statusText').textContent = message; const legend = $('statusLegend'); if (legend) legend.textContent = message; }
+  function formatBytes(bytes) { return bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`; }
+  function chooseFile(file) {
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name)) {
+      selectedFile = null; fileInput.value = ''; fileInfo.hidden = true; dropzone.hidden = false; processButton.disabled = true;
+      notify('File ditolak. Pilih file berformat .csv.', 'error'); return;
+    }
+    selectedFile = file; $('fileName').textContent = file.name; $('fileSize').textContent = formatBytes(file.size);
+    fileInfo.hidden = false; dropzone.hidden = true; processButton.disabled = false; setStatus('File dipilih'); notify('CSV siap diproses.');
+  }
+  function clearFile() {
+    selectedFile = null; processedGroups = []; fileInput.value = ''; fileInfo.hidden = true; dropzone.hidden = false; processButton.disabled = true;
+    $('rowCount').textContent = '—'; $('gapCount').textContent = '—'; $('groupCount').textContent = '—'; setStatus('Menunggu file');
+    outputs.innerHTML = '<div class="empty-state">Unggah file CSV untuk membuat output terpisah berdasarkan outlet.</div>';
+  }
+  function parseCSV(text) {
+    const rows = []; let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else field += ch;
+      } else if (ch === '"' && field.length === 0) quoted = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = ''; if (row.some(v => String(v).trim() !== '')) rows.push(row); row = [];
+      } else field += ch;
+    }
+    if (field.length || row.length) { row.push(field); if (row.some(v => String(v).trim() !== '')) rows.push(row); }
+    return rows;
+  }
+  function cell(row, index) { return row[index] == null ? '' : String(row[index]).trim(); }
+  function dateIndonesian(value) {
+    const s = String(value ?? '').trim(); if (!s) return '';
+    let day, month, year, m = s.match(/^(\d{1,2})[-/ ]([A-Za-z]{3,9})[-/ ](\d{2,4})$/);
+    if (m) {
+      day = +m[1]; const names = {jan:0,feb:1,mar:2,apr:3,may:4,mei:4,jun:5,jul:6,aug:7,agu:7,sep:8,oct:9,okt:9,nov:10,dec:11,des:11};
+      month = names[m[2].toLowerCase().slice(0,3)]; year = +m[3]; if (year < 100) year += year >= 50 ? 1900 : 2000;
+    } else {
+      m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) { year = +m[1]; month = +m[2] - 1; day = +m[3]; }
+      else { const d = new Date(s); if (Number.isNaN(d.getTime())) return s; day=d.getUTCDate(); month=d.getUTCMonth(); year=d.getUTCFullYear(); }
+    }
+    if (month == null || month < 0 || month > 11 || day < 1 || day > 31) return s;
+    return `${day} ${['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][month]} ${year}`;
+  }
+  function professionInfo(value) {
+    const raw = String(value ?? '').trim(), match = raw.match(/^\s*(\d+)\s*[-–—.)]?\s*(.*?)\s*$/);
+    const code = match ? match[1] : 'LAINNYA'; let name = match ? match[2] : raw;
+    name = name.replace(/^[-–—.\s]+/, '').trim();
+    if (/^maling$/i.test(name)) name = 'MALINGERS'; else name = name.toLocaleUpperCase('id-ID');
+    return { code, name, label: code === 'LAINNYA' ? name || 'OUTLET TANPA NAMA' : `${code} — ${name}` };
+  }
+  function digits(value) { return String(value ?? '').replace(/\D/g, ''); }
+  function normalizedAN(value) {
+    let n = digits(value).replace(/^0+/, ''); if (!n) return '';
+    return n.length < 6 ? n.padStart(6, '0') : n;
+  }
+  function numericDigits(value) { const n = digits(value).replace(/^0+(?=\d)/, ''); return n || '0'; }
+  function cleanAmount(value) {
+    let s = String(value ?? '').trim(); if (!s) return '';
+    s = s.replace(/[\s,]/g, '').replace(/\.\d+$/, '');
+    return s.replace(/[^0-9-]/g, '');
+  }
+  function formatRupiahPreview(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
+    const num = Number(raw);
+    if (!Number.isFinite(num)) return raw;
+    const sign = num < 0 ? '-' : '';
+    return `${sign}Rp${Math.round(Math.abs(num)).toLocaleString('id-ID')}`;
+  }
+  function amountValue(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+    let s = String(value ?? '').trim().replace(/[\s,]/g, '').replace(/[^0-9.\-]/g, '');
+    if (!s) return 0; const n = Number(s); return Number.isFinite(n) ? n : 0;
+  }
+  const descriptionColumns = [11,12,13,14,15,16,17,18,20,21]; // L-V, excluding T
+  const amountColumns = [42,43,44,45,46,47,48,49,51,52]; // AQ-BA, excluding AY
+  function breakdown(row, professionCode) {
+    const items = [];
+    // Aturan CASH hanya berlaku untuk kelompok gabungan outlet 28, 30, dan 32.
+    const kesProfessions = new Set(['28','30','32']);
+    const code = String(professionCode);
+    for (let i = 0; i < descriptionColumns.length; i++) {
+      const rawLabel = cell(row, descriptionColumns[i]);
+      const rawAmount = cell(row, amountColumns[i]);
+      const value = amountValue(rawAmount);
+      if (!rawAmount || value <= 0) continue;
+      let label = rawLabel.trim();
+      // AX adalah kolom nominal ke-8 pada kelompok breakdown (kolom U adalah keterangannya).
+      // Ubah keterangannya menjadi CASH hanya untuk outlet 28, 30, dan 32.
+      if (amountColumns[i] === 49 && kesProfessions.has(code)) {
+        label = 'CASH';
+      } else {
+        if (!label) continue;
+        // Kolom N dipasangkan dengan AS. Jika AS berisi nominal, tulis CekLagi.
+        if (descriptionColumns[i] === 13 && /^Credit Card$/i.test(label) && rawAmount.trim() !== '') label = 'CC/DEBIT/QR';
+      }
+      items.push({ label, value, sourceIndex: i });
+    }
+    // Porsi nominal terbesar selalu ditampilkan lebih dahulu.
+    items.sort((a,b) => b.value - a.value || a.sourceIndex - b.sourceIndex);
+    // Satu baris output per data; beberapa keterangan dipisahkan koma oleh makeDataRow.
+    return items.map(x => x.label);
+  }
+  function makeDataRow(record) {
+    const cells = [record.date, record.profession, record.an, record.ao, '', '', record.nominal, record.breakdown.join(', ')];
+    return { type: 'data', cells, anMissing: !record.an, aoMissing: !record.ao, nominalMissing: !record.nominal, record };
+  }
+  function makeGapRow(record, missing) {
+    const missingText = normalizedAN(String(missing));
+    return { type: 'gap', number: missingText, cells: ['', record.profession, missingText, '', '', '', '', 'HU/ENT/COMP'], anMissing: true, aoMissing: false, nominalMissing: false, record };
+  }
+  function makeAOGapRow(record, missing) {
+    const missingText = String(missing).padStart(6, '0');
+    return { type: 'ao-gap', number: missingText, cells: [record.date, 'ROOM CHARGE', '', missingText, '', '', '', ''], anMissing: false, aoMissing: true, nominalMissing: false, record, aoNumeric: Number(missing) };
+  }
+  function processRows(rows) {
+    const combinedCodes = new Set(['10','12','14','18']);
+    const combinedAOCodes = new Set(['28','30','32']);
+    const byProfession = new Map(); let dataCount = 0;
+    rows.forEach((row, index) => {
+      const b=cell(row,1), d=cell(row,3), rawAN=digits(row[39]);
+      const rawAO=digits(row[40]), rawAP=cleanAmount(row[41]);
+      if (![b,d,rawAN,rawAO,rawAP].some(Boolean)) return;
+      const info = professionInfo(d); if (!info.name) return;
+      const anNumeric = rawAN ? Number(rawAN) : null; if (rawAN && !Number.isSafeInteger(anNumeric)) return;
+      const record = { sourceIndex:index, code:info.code, profession:info.name, label:info.label,
+        anNumeric, aoNumeric:rawAO ? Number(rawAO) : null, date:dateIndonesian(b), an:normalizedAN(rawAN), ao:rawAO, nominal:rawAP, breakdown:breakdown(row, info.code) };
+      const key = `${info.code}::${info.name}`;
+      if (!byProfession.has(key)) byProfession.set(key, {key,code:info.code,profession:info.name,label:info.label,records:[]});
+      byProfession.get(key).records.push(record); dataCount++;
+    });
+    const professions = [...byProfession.values()].sort((a,b) => {
+      const an=Number(a.code), bn=Number(b.code);
+      if (Number.isFinite(an) && Number.isFinite(bn)) return an-bn || a.profession.localeCompare(b.profession,'id');
+      return a.profession.localeCompare(b.profession,'id');
+    });
+    const groupMap = new Map(); let totalGaps = 0;
+    const combinedProfessions = professions.filter(p => combinedCodes.has(p.code));
+    if (combinedProfessions.length) {
+      const group = {key:'COMBINED_10_12_14_18',title:'Resto, Pool Bar, Room Service, Banquet',subtitle:'Dikelompokkan per hari; urutan outlet dalam setiap hari: Resto, Pool Bar, Room Service, Banquet',rows:[],dataCount:0,missingAO:0,gaps:0};
+      const dayMap = new Map();
+      for (const prof of combinedProfessions) {
+        prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
+        for (const record of prof.records) {
+          if (!dayMap.has(record.date)) dayMap.set(record.date,{firstIndex:record.sourceIndex,byCode:new Map()});
+          const day=dayMap.get(record.date); day.firstIndex=Math.min(day.firstIndex,record.sourceIndex);
+          if (!day.byCode.has(prof.code)) day.byCode.set(prof.code,[]);
+          day.byCode.get(prof.code).push(record);
+        }
+      }
+      const previousByCode = new Map();
+      const orderedDays = [...dayMap.entries()].sort((a,b)=>a[1].firstIndex-b[1].firstIndex);
+      for (const [,day] of orderedDays) {
+        for (const code of ['10','12','14','18']) {
+          const records = (day.byCode.get(code)||[]).sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
+          for (const record of records) {
+            if (record.anNumeric == null) { group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++; continue; }
+            const previous = previousByCode.has(code) ? previousByCode.get(code) : null;
+            if (previous !== null && record.anNumeric > previous + 1) {
+              for (let missing=previous+1; missing<record.anNumeric; missing++) {
+                group.rows.push(makeGapRow(record,missing)); group.gaps++; totalGaps++;
+              }
+            }
+            group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++;
+            previousByCode.set(code, previous === null ? record.anNumeric : Math.max(previous,record.anNumeric));
+          }
+        }
+      }
+      groupMap.set(group.key,group);
+    }
+    for (const prof of professions) {
+      if (combinedCodes.has(prof.code) || combinedAOCodes.has(prof.code)) continue;
+      prof.records.sort((a,b)=>(a.anNumeric ?? Number.MAX_SAFE_INTEGER)-(b.anNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
+      const group={key:prof.key,title:prof.label,subtitle:'Output khusus untuk outlet ini; Bill Sistem diurutkan menaik',rows:[],dataCount:0,missingAO:0,gaps:0};
+      let previous=null;
+      for (const record of prof.records) {
+        if (record.anNumeric == null) { group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++; continue; }
+        if (previous !== null && record.anNumeric > previous + 1) {
+          for (let missing=previous+1; missing<record.anNumeric; missing++) { group.rows.push(makeGapRow(record,missing)); group.gaps++; totalGaps++; }
+        }
+        group.rows.push(makeDataRow(record)); group.dataCount++; if (!record.ao) group.missingAO++;
+        previous = previous === null ? record.anNumeric : Math.max(previous,record.anNumeric);
+      }
+      groupMap.set(group.key,group);
+    }
+    // Outlet 28, 30, dan 32 digabung menjadi satu output, dengan urutan AO menaik.
+    const aoProfessions = professions.filter(p => combinedAOCodes.has(p.code));
+    if (aoProfessions.length) {
+      const group = {key:'COMBINED_28_30_32',title:'Outlet 28, 30, dan 32',subtitle:'Satu output gabungan; diurutkan berdasarkan AO dan placeholder hanya untuk AO yang terlewat',rows:[],dataCount:0,missingAO:0,gaps:0,code:'COMBINED_28_30_32'};
+      const dayMap = new Map();
+      for (const prof of aoProfessions) for (const record of prof.records) {
+        const dayKey = record.date || `__TANPA_TANGGAL_${record.sourceIndex}`;
+        if (!dayMap.has(dayKey)) dayMap.set(dayKey,{date:record.date,firstIndex:record.sourceIndex,records:[]});
+        const day = dayMap.get(dayKey); day.firstIndex=Math.min(day.firstIndex,record.sourceIndex); day.records.push(record);
+      }
+      const previousAOByCode = new Map();
+      const orderedDays = [...dayMap.values()].sort((a,b)=>a.firstIndex-b.firstIndex);
+      for (const day of orderedDays) {
+        const dayEvents=[];
+        day.records.sort((a,b)=>Number(a.code)-Number(b.code) || (a.aoNumeric ?? Number.MAX_SAFE_INTEGER)-(b.aoNumeric ?? Number.MAX_SAFE_INTEGER) || a.sourceIndex-b.sourceIndex);
+        for (const record of day.records) {
+          if (record.aoNumeric == null || !Number.isSafeInteger(record.aoNumeric)) {
+            dayEvents.push({sortAO:Number.MAX_SAFE_INTEGER,code:Number(record.code)||999,sourceIndex:record.sourceIndex,row:makeDataRow(record),isData:true});
+            continue;
+          }
+          const prev=previousAOByCode.has(record.code)?previousAOByCode.get(record.code):null;
+          if (prev!==null && record.aoNumeric>prev+1) {
+            for(let missing=prev+1;missing<record.aoNumeric;missing++) {
+              dayEvents.push({sortAO:missing,code:Number(record.code)||999,sourceIndex:record.sourceIndex-0.25,row:makeAOGapRow(record,missing),isData:false});
+              group.gaps++; totalGaps++;
+            }
+          }
+          dayEvents.push({sortAO:record.aoNumeric,code:Number(record.code)||999,sourceIndex:record.sourceIndex,row:makeDataRow(record),isData:true});
+          previousAOByCode.set(record.code,prev===null?record.aoNumeric:Math.max(prev,record.aoNumeric));
+        }
+        dayEvents.sort((a,b)=>a.sortAO-b.sortAO || a.code-b.code || a.sourceIndex-b.sourceIndex);
+        for(const event of dayEvents) {
+          group.rows.push(event.row);
+          if(event.isData){group.dataCount++;if(!event.row.record.ao)group.missingAO++;}
+        }
+      }
+      groupMap.set(group.key,group);
+    }
+    return {groups:[...groupMap.values()],dataCount,totalGaps};
+  }
+  function escapeHTML(value) { return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function rowToTSV(row, width) { const cells=[...row.cells]; while(cells.length<width) cells.push(''); return cells.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t'); }
+  function renderGroups(groups) {
+    outputs.innerHTML=''; if (!groups.length) { outputs.innerHTML='<div class="empty-state">Tidak ada data valid. Periksa kolom B, D, AN, AO, dan AP.</div>'; return; }
+    groups.forEach((group,index)=>{
+      const section=document.createElement('section'); section.className='output-card';
+      const flags=`${group.gaps?`<span class="mini-alert">${group.gaps} nomor terlewat</span>`:''}${group.missingAO?`<span class="mini-alert">${group.missingAO} AO kosong</span>`:''}`;
+      const isCombinedAO=group.key==='COMBINED_28_30_32';
+      const headers=isCombinedAO?['Tanggal','Outlet','AN','AO','','','NOMINAL']:['Tanggal','Outlet','NO BILL SISTEM','NO KERTAS BILL','','','NOMINAL','BREAKDOWN PEMBAYARAN'];
+      const rowsHTML=group.rows.map(row=>{
+        const cells=[...row.cells]; if(isCombinedAO) cells.length=headers.length; while(cells.length<headers.length) cells.push('');
+        const rowClass=row.type==='gap'?' class="gap-row"':'';
+        return `<tr${rowClass}>${cells.map((value,cellIndex)=>{
+          let cls=''; let title='';
+          let displayVal=value;
+          if(row.type==='gap' && cellIndex===2) cls='gap-number-cell';
+          else if(row.type==='ao-gap' && cellIndex===3){cls='missing-ao';title='Nomor AO terlewat';}
+          else if(row.type==='data' && cellIndex===2 && row.anMissing){cls='missing-ao';title='Kolom AN kosong pada CSV sumber';}
+          else if(row.type==='data' && cellIndex===3 && row.aoMissing){cls='missing-ao';title='Kolom AO kosong pada CSV sumber';}
+          else if(row.type==='data' && cellIndex===6){
+            displayVal=formatRupiahPreview(value);
+            if(row.nominalMissing){cls='missing-ao';title='NOMINAL kosong pada CSV sumber';}
+          }
+          else if(cellIndex===4||cellIndex===5) cls='blank-cell';
+          return `<td${cls?` class="${cls}"`:''}${title?` title="${title}"`:''}>${displayVal===''?'&nbsp;':escapeHTML(displayVal)}</td>`;
+        }).join('')}</tr>`;
+      }).join('');
+      section.innerHTML=`<div class="output-card-head"><div class="output-title-wrap"><span class="output-index">${String(index+1).padStart(2,'0')}</span><div><h4>${escapeHTML(group.title)}</h4><p>${group.dataCount.toLocaleString('id-ID')} baris data · AN terurut menaik per outlet${isCombinedAO?' · urutan berdasarkan AO, tanpa breakdown':' · urutan breakdown berdasarkan nominal terbesar'}</p></div></div><div class="output-flags">${flags}</div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th>${escapeHTML(h)}</th>`).join('')}</tr></thead><tbody>${rowsHTML}</tbody></table></div><div class="output-card-actions"><button class="secondary-button copy-group" type="button" data-key="${escapeHTML(group.key)}">Salin output ini</button><button class="text-button download-group" type="button" data-key="${escapeHTML(group.key)}">Unduh TXT ↘</button><span>${group.gaps} nomor Bill Sistem terlewat</span></div>`;
+      outputs.appendChild(section);
+    });
+    outputs.querySelectorAll('.copy-group').forEach(b=>b.addEventListener('click',()=>copyGroup(b.dataset.key)));
+    outputs.querySelectorAll('.download-group').forEach(b=>b.addEventListener('click',()=>downloadGroup(b.dataset.key)));
+  }
+  function findGroup(key){return processedGroups.find(g=>g.key===key);}
+  // Format salin/unduh khusus per outlet; pratinjau tetap menggunakan 8 kolom.
+  function groupCode(group){ return String(group.code ?? group.key.split('::')[0]); }
+  function rowsForExport(group){
+    const code=groupCode(group);
+    if(code.startsWith('26')) return group.rows.map(row=>({...row,cells:[row.cells[0]??'',row.cells[1]??'',row.cells[2]??'',row.cells[3]??'','',row.type==='data'?(row.cells[6]??''):'']}));
+    if(code==='COMBINED_28_30_32' || ['28','30','32'].includes(code)) return group.rows.map(row=>({...row,cells:[row.cells[0]??'',row.cells[1]??'',row.cells[2]??'',row.cells[3]??'','',row.type==='data'?(row.cells[6]??''):'']}));
+    return group.rows;
+  }
+  async function copyGroup(key){
+    const group=findGroup(key); if(!group)return; const exportRows=rowsForExport(group); const code=groupCode(group); const nominalIndex=(code.startsWith('26')||code==='COMBINED_28_30_32'||['28','30','32'].includes(code))?5:6; const width=Math.max(code.startsWith('26')?6:(code==='COMBINED_28_30_32'||['28','30','32'].includes(code))?6:8,...exportRows.map(r=>r.cells.length)); const rows=exportRows.map(r=>rowToTSV(r,width)), plain=rows.join('\r\n');
+    try {
+      if(navigator.clipboard && window.isSecureContext && typeof ClipboardItem!=='undefined') {
+        const maxCols=width;
+        const html=`<table>${exportRows.map(r=>{const c=[...r.cells];while(c.length<maxCols)c.push('');return `<tr>${c.map((v,i)=>{let style='';if(r.type==='gap'||r.type==='ao-gap')style='color:#d00000;font-weight:bold;background-color:#ffe1e3';else if(r.type==='data'&&((i===2&&r.anMissing)||(i===3&&r.aoMissing)||(i===nominalIndex&&r.nominalMissing)))style='background-color:#ffd9dd;color:#a71926;font-weight:bold';return `<td${style?` style="${style}"`:''}>${escapeHTML(v)}</td>`}).join('')}</tr>`}).join('')}</table>`;
+        await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([plain],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
+      } else throw new Error('Rich clipboard unavailable');
+      notify(`Output ${group.title} disalin${code.startsWith('26')?' dengan format 6 kolom':(code==='COMBINED_28_30_32'||['28','30','32'].includes(code))?' dengan format 6 kolom':''}.`);
+    } catch (_) {
+      try { await navigator.clipboard.writeText(plain); notify(`Output ${group.title} disalin sebagai teks. Warna penanda tidak ikut tersalin.`); }
+      catch (_) { const area=document.createElement('textarea');area.value=plain;area.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();notify(ok?'Output disalin sebagai teks. Warna penanda tidak ikut tersalin.':'Gagal menyalin otomatis. Coba lagi dari browser.',ok?'normal':'error'); }
+    }
+  }
+  function downloadGroup(key){const group=findGroup(key);if(!group)return;const exportRows=rowsForExport(group);const code=groupCode(group); const width=Math.max(code.startsWith('26')?6:(code==='COMBINED_28_30_32'||['28','30','32'].includes(code))?6:8,...exportRows.map(r=>r.cells.length));const text=exportRows.map(r=>rowToTSV(r,width)).join('\r\n');const blob=new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`DCR-${group.title.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')}.txt`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);notify(`TXT untuk ${group.title} dibuat${code.startsWith('26')?' dengan format 6 kolom':(code==='COMBINED_28_30_32'||['28','30','32'].includes(code))?' dengan format 6 kolom':''}.`);}
+  async function processFile(){
+    if(!selectedFile)return;if(!/\.csv$/i.test(selectedFile.name)){notify('File ditolak. Hanya CSV yang diterima.','error');return;}
+    processButton.disabled=true;setStatus('Memproses…');
+    try{
+      const text=(await selectedFile.text()).replace(/^\uFEFF/,'');const rows=parseCSV(text);
+      if(!rows.length||Math.max(...rows.map(r=>r.length))<53)throw new Error('Struktur CSV tidak sesuai. File harus memiliki kolom BA (53 kolom).');
+      const result=processRows(rows);if(!result.dataCount||!result.groups.length)throw new Error('Tidak ditemukan baris data valid. Periksa kolom B, D, AN, AO, dan AP.');
+      processedGroups=result.groups;renderGroups(processedGroups);
+      $('rowCount').textContent=result.dataCount.toLocaleString('id-ID');$('gapCount').textContent=result.totalGaps.toLocaleString('id-ID');$('groupCount').textContent=processedGroups.length.toLocaleString('id-ID');setStatus('Berhasil');
+      notify(`Berhasil memproses ${result.dataCount} baris, ${result.totalGaps} nomor Bill Sistem terlewat, dan ${processedGroups.length} output.`);
+    }catch(err){setStatus('Ada kesalahan');notify(err.message||'File tidak dapat diproses.','error');}
+    finally{processButton.disabled=!selectedFile;}
+  }
+  fileInput.addEventListener('change',e=>chooseFile(e.target.files[0]));$('removeFile').addEventListener('click',clearFile);processButton.addEventListener('click',processFile);
+  for(const ev of ['dragenter','dragover'])dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.add('dragging');});
+  for(const ev of ['dragleave','drop'])dropzone.addEventListener(ev,e=>{e.preventDefault();dropzone.classList.remove('dragging');});
+  dropzone.addEventListener('drop',e=>chooseFile(e.dataTransfer.files[0]));
+  dropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileInput.click();}});
+})();</script>
+
+</body></html>
