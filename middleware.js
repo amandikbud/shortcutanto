@@ -1,13 +1,26 @@
-import { NextResponse } from 'next/server';
-
 const COOKIE_NAME = 'sc_session';
 const MAX_SESSION_MS = 12 * 60 * 60 * 1000;
 
-function getClientIp(req) {
-  const vercelIp = req.headers.get('x-vercel-forwarded-for');
-  const forwarded = req.headers.get('x-forwarded-for');
-  const raw = vercelIp || forwarded || req.ip || '';
+function getClientIp(request) {
+  const raw =
+    request.headers.get('x-vercel-forwarded-for') ||
+    request.headers.get('x-forwarded-for') ||
+    request.headers.get('x-real-ip') ||
+    '';
   return raw.split(',')[0].trim();
+}
+
+function parseCookies(cookieHeader) {
+  const map = new Map();
+  if (!cookieHeader) return map;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    map.set(key, val);
+  }
+  return map;
 }
 
 function fromBase64Url(str) {
@@ -49,81 +62,77 @@ function isSafeInternalPath(target) {
   return true;
 }
 
-function redirectToLogin(req) {
-  const loginUrl = new URL('/login.html', req.url);
-  const rawPath = req.nextUrl.pathname;
-  const search = req.nextUrl.search || '';
-  const candidate = `${rawPath}${search}`;
-
+function redirectToLogin(url) {
+  const loginUrl = new URL('/login.html', url.origin);
+  const candidate = `${url.pathname}${url.search}`;
   if (isSafeInternalPath(candidate)) {
     loginUrl.searchParams.set('next', candidate);
   }
-  return NextResponse.redirect(loginUrl);
+  return Response.redirect(loginUrl.toString(), 307);
 }
 
-async function hasValidSession(req) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) return { ok: false, misconfigured: true };
-
-  const token = req.cookies.get(COOKIE_NAME)?.value;
-  if (!token) return { ok: false };
+async function hasValidSession(request, secret) {
+  const cookies = parseCookies(request.headers.get('cookie') || '');
+  const token = cookies.get(COOKIE_NAME);
+  if (!token) return false;
 
   const dotIdx = token.indexOf('.');
-  if (dotIdx <= 0) return { ok: false };
+  if (dotIdx <= 0) return false;
 
   const payloadB64 = token.slice(0, dotIdx);
   const sig = token.slice(dotIdx + 1);
 
   const validSig = await verifySignature(payloadB64, sig, secret);
-  if (!validSig) return { ok: false };
+  if (!validSig) return false;
 
   let payload;
   try {
     const json = new TextDecoder().decode(fromBase64Url(payloadB64));
     payload = JSON.parse(json);
   } catch {
-    return { ok: false };
+    return false;
   }
 
-  const currentIp = getClientIp(req);
-  const currentUa = (req.headers.get('user-agent') || '').slice(0, 180);
+  const currentIp = getClientIp(request);
+  const currentUa = (request.headers.get('user-agent') || '').slice(0, 180);
 
-  if (!payload?.ip || payload.ip !== currentIp) return { ok: false };
-  if (payload.ua && payload.ua !== currentUa) return { ok: false };
+  if (!payload?.ip || payload.ip !== currentIp) return false;
+  if (payload.ua && payload.ua !== currentUa) return false;
   if (typeof payload.iat !== 'number' || Date.now() - payload.iat > MAX_SESSION_MS) {
-    return { ok: false };
+    return false;
   }
-
-  return { ok: true };
+  return true;
 }
 
-export async function middleware(req) {
-  const decodedPath = safeDecodePath(req.nextUrl.pathname).toLowerCase();
+export default async function middleware(request) {
+  const url = new URL(request.url);
+  const decodedPath = safeDecodePath(url.pathname).toLowerCase();
   const isLoginPage = decodedPath === '/login.html';
-  const isLoginApi = req.nextUrl.pathname === '/api/login';
+  const isLoginApi = url.pathname === '/api/login';
 
-  const session = await hasValidSession(req);
-  if (session.misconfigured) {
-    return new NextResponse('SESSION_SECRET belum diatur', { status: 500 });
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    return new Response('SESSION_SECRET belum diatur di Vercel Environment Variables.', {
+      status: 500,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    });
   }
 
-  if (isLoginPage && session.ok) {
-    const nextParam = req.nextUrl.searchParams.get('next') || '/';
+  const valid = await hasValidSession(request, secret);
+
+  if (isLoginPage && valid) {
+    const nextParam = url.searchParams.get('next') || '/';
     const safeNext = isSafeInternalPath(nextParam) ? nextParam : '/';
-    return NextResponse.redirect(new URL(safeNext, req.url));
+    return Response.redirect(new URL(safeNext, url.origin).toString(), 307);
   }
 
   if (isLoginPage || isLoginApi) {
-    return NextResponse.next();
+    return fetch(request);
   }
 
-  if (!session.ok) {
-    return redirectToLogin(req);
+  if (!valid) {
+    return redirectToLogin(url);
   }
 
-  return NextResponse.next();
+  return fetch(request);
 }
-
-export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
-};
